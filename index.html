@@ -3,2620 +3,2537 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>บ้านกล้องเช่าเมืองเลย — CAMERA RENTAL LOEI</title>
-
-  <!-- Google Fonts: Prompt & Sarabun -->
+  <title>บ้านกล้องเช่าเมืองเลย | CAMERA RENTAL LOEI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Prompt', 'sans-serif'],
-            sans: ['Sarabun', 'sans-serif'],
-          },
-          colors: {
-            creamBg: '#FAF6F2',
-            stagePink: '#F6ECEB',
-            stagePinkBorder: '#EDDCDD',
-            cardWhite: '#FFFFFF',
-            cardBorder: '#EAE0DC',
-            espresso: '#2E2320',
-            mocha: '#7A6863',
-            rosewood: '#855A5E',
-            rosewoodDark: '#6D464A',
-            pillBeige: '#EFE6E2',
-            mintBadgeBg: '#DFF7EA',
-            mintBadgeText: '#1D7A4C',
-          },
-        },
-      },
-    };
-  </script>
-
+  <!-- Firebase Compat SDK v10.x for Realtime Database + localStorage/BroadcastChannel resilient fallback -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <style>
-    html {
-      scroll-behavior: smooth;
-      background-color: #FAF6F2;
-      color: #2E2320;
+    :root {
+      --bg-canvas: #faf6f0;
+      --bg-surface: #ffffff;
+      --bg-warm: #f5ede3;
+      --bg-pill: #f0e6da;
+      --text-primary: #33271e;
+      --text-secondary: #6f5d50;
+      --text-muted: #988677;
+      --accent-brown: #6d4c3d;
+      --accent-brown-dark: #52372b;
+      --accent-rose: #d9786b;
+      --accent-rose-soft: #fdf1ef;
+      --accent-gold: #c79a4b;
+      --border-soft: #eadfd2;
+      --border-strong: #d8c7b4;
+      --ok-bg: #e7f6ec;
+      --ok-text: #1c6b3b;
+      --warn-bg: #fff5df;
+      --warn-text: #8c5a00;
+      --busy-bg: #fdebec;
+      --busy-text: #9e2730;
+      --shadow-card: 0 8px 24px rgba(68, 46, 30, 0.05);
+      --shadow-float: 0 18px 42px rgba(45, 29, 18, 0.14);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-full: 999px;
     }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
     body {
-      font-family: 'Sarabun', sans-serif;
-      background-color: #FAF6F2;
-      background-image: radial-gradient(#DFD3CE 1.4px, transparent 1.4px);
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(rgba(145, 118, 95, 0.16) 1.25px, transparent 1.25px);
       background-size: 20px 20px;
+      color: var(--text-primary);
+      font-family: "Prompt", "Sarabun", sans-serif;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Prompt', sans-serif;
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      color: inherit;
     }
 
-    .cute-card {
-      background-color: #FFFFFF;
-      border: 1.5px solid #EAE0DC;
-      box-shadow: 0 10px 26px -14px rgba(46, 35, 32, 0.12);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    button {
+      cursor: pointer;
     }
 
-    .cute-card:hover {
-      border-color: #C9A9AC;
-      box-shadow: 0 14px 30px -14px rgba(133, 90, 94, 0.18);
+    .page-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
     }
 
-    .cute-card-selected {
-      border: 2.5px solid #855A5E !important;
-      box-shadow: 0 14px 32px -12px rgba(133, 90, 94, 0.25);
+    /* Top Header & Status Bar */
+    .top-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
     }
 
-    .vector-stage {
-      background-color: #F6ECEB;
-      border: 1px solid #EDDCDD;
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .btn-rosewood {
-      background-color: #855A5E;
-      color: #FFFFFF;
-      transition: background-color 0.16s ease, transform 0.12s ease;
+    .brand-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
     }
 
-    .btn-rosewood:hover {
-      background-color: #6D464A;
+    .shop-badge {
+      background: var(--accent-brown);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      letter-spacing: 0.01em;
     }
 
-    .btn-rosewood:active {
-      transform: scale(0.99);
+    .main-title {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .en-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-brown);
+      background: var(--bg-warm);
+      border: 1px solid var(--border-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
     }
-    ::-webkit-scrollbar-track {
-      background: #FAF6F2;
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-family: "Sarabun", "Prompt", sans-serif;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #D8C7C3;
-      border-radius: 9999px;
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-warm);
+      color: var(--text-secondary);
+    }
+
+    .sync-pill.live {
+      background: var(--ok-bg);
+      border-color: #b7e3c6;
+      color: var(--ok-text);
+    }
+
+    .sync-pill.fallback {
+      background: var(--warn-bg);
+      border-color: #f3dc9b;
+      color: var(--warn-text);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-pill:hover {
+      background: var(--bg-warm);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill.primary {
+      background: var(--accent-brown);
+      border-color: var(--accent-brown);
+      color: #fff;
+    }
+
+    .btn-pill.primary:hover {
+      background: var(--accent-brown-dark);
+    }
+
+    .btn-pill.danger {
+      background: var(--accent-rose-soft);
+      border-color: #f0c2bb;
+      color: var(--busy-text);
+    }
+
+    /* Filter & Search Panel */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 22px;
+    }
+
+    .date-search-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .date-search-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-control,
+    .select-control {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: #fffdfb;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      border-color: var(--accent-brown);
+      box-shadow: 0 0 0 3px rgba(109, 76, 61, 0.12);
+    }
+
+    .filter-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-stat {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+    }
+
+    .chip-days {
+      background: var(--bg-warm);
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+    }
+
+    .category-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cat-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn.active {
+      background: var(--accent-brown);
+      border-color: var(--accent-brown);
+      color: #fff;
+    }
+
+    .cat-btn.toggle-avail.active {
+      background: var(--ok-text);
+      border-color: var(--ok-text);
+      color: #fff;
+    }
+
+    .service-note {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: "Sarabun", "Prompt", sans-serif;
+    }
+
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 24px 0 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-family: "Sarabun", "Prompt", sans-serif;
+    }
+
+    /* Camera Grid & Cards */
+    .camera-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1020px) {
+      .camera-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .camera-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .camera-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .camera-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-float);
+    }
+
+    .card-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .status-badge.avail {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-badge.partial {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .status-badge.busy {
+      background: var(--busy-bg);
+      color: var(--busy-text);
+    }
+
+    .queue-badge {
+      background: var(--bg-warm);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .art-frame {
+      background: linear-gradient(145deg, #fbf5ee 0%, #f4e8da 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .art-frame svg {
+      width: 100%;
+      max-width: 190px;
+      height: 126px;
+      display: block;
+    }
+
+    .cam-name {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cam-specs {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-family: "Sarabun", "Prompt", sans-serif;
+    }
+
+    .price-tiers {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tier-box {
+      background: #fcf9f5;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .tier-days {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tier-price {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-brown);
+      margin-top: 1px;
+    }
+
+    .acc-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .acc-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .acc-pill {
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+    }
+
+    .calc-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--accent-rose-soft);
+      border: 1px solid #f4d5cf;
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .calc-total {
+      font-weight: 700;
+      color: var(--accent-brown-dark);
+      font-size: 0.86rem;
+    }
+
+    .book-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: #fffdfb;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .book-btn:hover {
+      background: var(--accent-brown);
+      border-color: var(--accent-brown);
+      color: #fff;
+    }
+
+    /* Real-time Calendar Section */
+    .calendar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      margin-top: 28px;
+    }
+
+    .cal-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .legend-item.avail {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .legend-item.partial {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .legend-item.busy {
+      background: var(--busy-bg);
+      color: var(--busy-text);
+    }
+
+    .cal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cal-filter-wrap {
+      min-width: 220px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .month-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-label {
+      min-width: 135px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      background: var(--bg-warm);
+      border: 1px solid var(--border-soft);
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+    }
+
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-cell {
+      min-height: 70px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: #fffdfb;
+      padding: 7px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .day-cell:not(.empty):hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-brown);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .day-cell.avail {
+      background: #f4fbf6;
+      border-color: #cbead5;
+    }
+
+    .day-cell.partial {
+      background: #fffaf0;
+      border-color: #f3e0ad;
+    }
+
+    .day-cell.busy {
+      background: #fff3f4;
+      border-color: #f4c7cb;
+    }
+
+    .day-num {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .today-tag {
+      font-size: 0.62rem;
+      background: var(--accent-brown);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+    }
+
+    .day-status-text {
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.25;
+      margin-top: 4px;
+    }
+
+    .day-cell.avail .day-status-text {
+      color: var(--ok-text);
+    }
+
+    .day-cell.partial .day-status-text {
+      color: var(--warn-text);
+    }
+
+    .day-cell.busy .day-status-text {
+      color: var(--busy-text);
+    }
+
+    .selected-day-drawer {
+      margin-top: 14px;
+      background: var(--bg-warm);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: none;
+    }
+
+    .selected-day-drawer.open {
+      display: block;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 22, 14, 0.48);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-warm);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .modal-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .booking-summary-box {
+      background: var(--bg-warm);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin: 12px 0 14px;
+      font-size: 0.84rem;
+    }
+
+    /* Admin Queue List */
+    .queue-item {
+      border: 1px solid var(--border-soft);
+      background: #fffdfb;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .queue-meta {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-family: "Sarabun", "Prompt", sans-serif;
+    }
+
+    .queue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      max-width: 360px;
+      background: var(--accent-brown-dark);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-float);
+      z-index: 1200;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--text-secondary);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-espresso selection:bg-rosewood/20 selection:text-espresso">
+<body>
+  <div class="page-wrap">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <span class="shop-badge">บ้านกล้องเช่าเมืองเลย</span>
+          <h1 class="main-title">กล้องที่มีให้เช่า 📸</h1>
+          <span class="en-tag">CAMERA RENTAL LOEI</span>
+        </div>
+        <p class="subtitle">ระบบจองคิวเช่ากล้องเมืองเลย • ซิงค์เรียลไทม์ข้ามหน้าต่างอัตโนมัติ ☁️</p>
+      </div>
 
-  <!-- Top Header matching reference pill aesthetic -->
-  <header class="sticky top-0 z-30 bg-creamBg/92 backdrop-blur-md border-b border-cardBorder">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand Pill & Title -->
-      <div class="flex items-center gap-3 min-w-0">
-        <a
-          href="#top"
-          class="px-4 py-2 rounded-full bg-[#C8BDB8] text-espresso font-display font-bold text-xs sm:text-sm tracking-tight shadow-2xs shrink-0 hover:bg-[#BDB0AA] transition"
-        >
-          บ้านกล้องเช่าเมืองเลย
-        </a>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="font-display font-bold text-base sm:text-lg text-espresso leading-tight truncate">
-              กล้องที่มีให้เช่า 📸
-            </h1>
-            <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-stagePink border border-stagePinkBorder text-[11px] font-medium text-rosewood">
-              CAMERA RENTAL LOEI
-            </span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-mocha truncate">
-            ระบบจองคิวเช่ากล้องเมืองเลย • ซิงก์เรียลไทม์ข้ามหน้าต่างอัตโนมัติ ☁️
-          </p>
+      <div class="action-bar">
+        <div id="syncStatusBadge" class="sync-pill fallback" role="status" aria-live="polite">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">LOCAL + TAB SYNC • กำลังเชื่อมต่อ...</span>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn-pill" id="openFirebaseBtn">🔥 ตั้งค่า Firebase</button>
+          <a href="#calendarSection" class="btn-pill" style="text-decoration:none;">📅 ปฏิทินวันว่าง</a>
+          <button type="button" class="btn-pill primary" id="openAdminBtn">🔒 หลังบ้านร้าน</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search & Date Filter Panel -->
+    <section class="filter-panel" aria-label="ตัวกรองวันที่และรุ่นกล้อง">
+      <div class="date-search-grid">
+        <div class="field-box">
+          <label for="startDateInput" class="field-label">วันที่รับกล้อง (เริ่มเช่า)</label>
+          <input type="date" id="startDateInput" class="input-control" />
+        </div>
+        <div class="field-box">
+          <label for="endDateInput" class="field-label">วันที่คืนกล้อง</label>
+          <input type="date" id="endDateInput" class="input-control" />
+        </div>
+        <div class="field-box">
+          <label for="searchInput" class="field-label">ค้นหารุ่นกล้อง / สี / ราคา</label>
+          <input
+            type="search"
+            id="searchInput"
+            class="input-control"
+            placeholder="เช่น IXUS, ชมพู, โยชิ, Nikon..."
+          />
         </div>
       </div>
 
-      <!-- Cloud Sync Pill + Quick Calendar & Admin Buttons -->
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <div id="syncStatusPill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mintBadgeBg border border-emerald-200/90 text-mintBadgeText text-[11px] sm:text-xs font-display font-medium">
-          <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="syncStatusLabel">LOCAL / BROADCAST SYNC</span>
-          <span>• อัปเดตล่าสุด: <strong id="lastSyncTimeText">--:--:--</strong></span>
+      <div class="filter-meta-row">
+        <div class="summary-badges">
+          <span id="availableCountChip" class="chip-stat">ว่างช่วงนี้: 16/16 รุ่น</span>
+          <span id="selectedDaysChip" class="chip-days">ระยะเวลา: 1 วัน</span>
         </div>
+        <button type="button" class="btn-pill" id="resetFiltersBtn">รีเซตวัน</button>
+      </div>
 
-        <button
-          id="btnOpenFirebaseModal"
-          type="button"
-          class="px-3 py-1.5 rounded-full bg-white hover:bg-stagePink border border-cardBorder text-espresso text-xs font-display font-semibold transition cursor-pointer"
-        >
-          🔥 ตั้งค่า Firebase
+      <div class="category-row">
+        <button type="button" class="cat-btn active" data-category="ALL">ทั้งหมด (16)</button>
+        <button type="button" class="cat-btn" data-category="COMPACT_Y2K">กล้องคอมแพค Y2K (12)</button>
+        <button type="button" class="cat-btn" data-category="MIRRORLESS_DSLR">Mirrorless &amp; DSLR (4)</button>
+        <button type="button" class="cat-btn toggle-avail" id="onlyAvailableBtn" aria-pressed="false">
+          • เฉพาะที่ว่างพร้อมจอง
         </button>
-
-        <a
-          href="#calendar-section"
-          class="px-3.5 py-1.5 rounded-full bg-[#FBF4E4] hover:bg-[#F5E8C8] border border-[#E7D7B2] text-espresso text-xs font-display font-semibold transition"
-        >
-          📅 ปฏิทินวันว่าง
-        </a>
-
-        <button
-          id="btnAdminEntry"
-          type="button"
-          class="px-3.5 py-1.5 rounded-full bg-[#9D8387] hover:bg-[#856A6E] text-white text-xs font-display font-semibold transition cursor-pointer shadow-2xs"
-        >
-          🔒 หลังบ้านร้าน
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Toast Notification -->
-  <div
-    id="toastBanner"
-    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-espresso text-white px-4 py-3 shadow-xl border border-white/10 text-xs sm:text-sm font-medium"
-    role="status"
-    aria-live="polite"
-  ></div>
-
-  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-
-    <!-- Filter & Date Range Bar -->
-    <section class="cute-card rounded-3xl p-4 sm:p-6 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <!-- Date Range Selector -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
-          <div class="space-y-1">
-            <label for="filterStartDate" class="block text-[11px] font-display font-semibold text-mocha">
-              วันที่รับกล้อง (เริ่มเช่า)
-            </label>
-            <input
-              id="filterStartDate"
-              type="date"
-              class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-xs sm:text-sm font-medium text-espresso focus:outline-none focus:border-rosewood"
-            />
-          </div>
-
-          <div class="space-y-1">
-            <label for="filterEndDate" class="block text-[11px] font-display font-semibold text-mocha">
-              วันที่คืนกล้อง
-            </label>
-            <input
-              id="filterEndDate"
-              type="date"
-              class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-xs sm:text-sm font-medium text-espresso focus:outline-none focus:border-rosewood"
-            />
-          </div>
-
-          <div class="space-y-1">
-            <label for="searchCameraInput" class="block text-[11px] font-display font-semibold text-mocha">
-              ค้นหารุ่นกล้อง / สี / ราคา
-            </label>
-            <input
-              id="searchCameraInput"
-              type="search"
-              placeholder="เช่น IXUS, ชมพู, โยชิ, Nikon..."
-              class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-xs sm:text-sm text-espresso placeholder:text-mocha/50 focus:outline-none focus:border-rosewood"
-            />
-          </div>
-        </div>
-
-        <!-- Live Availability Counters -->
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <div class="px-3.5 py-2 rounded-2xl bg-mintBadgeBg/80 border border-emerald-200 text-mintBadgeText text-xs font-display font-semibold">
-            ว่างช่วงนี้: <span id="statAvailableNow">16</span>/<span id="statTotalModels">16</span> รุ่น
-          </div>
-          <div class="px-3.5 py-2 rounded-2xl bg-stagePink border border-stagePinkBorder text-rosewood text-xs font-display font-semibold">
-            ระยะเวลา: <span id="statSelectedDays">1</span> วัน
-          </div>
-          <button
-            id="btnResetDates"
-            type="button"
-            class="px-3 py-2 rounded-2xl bg-pillBeige hover:bg-[#E5D7D1] text-espresso text-xs font-display font-medium transition cursor-pointer"
-          >
-            รีเซตวัน
-          </button>
-        </div>
       </div>
 
-      <!-- Category Filter Pills -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cardBorder/70">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            data-cat="all"
-            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-display font-semibold transition cursor-pointer bg-rosewood text-white"
-          >
-            ทั้งหมด (16)
-          </button>
-          <button
-            type="button"
-            data-cat="compact"
-            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-display font-medium transition cursor-pointer bg-pillBeige text-mocha hover:text-espresso"
-          >
-            กล้องคอมแพค Y2K (12)
-          </button>
-          <button
-            type="button"
-            data-cat="mirrorless-dslr"
-            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-display font-medium transition cursor-pointer bg-pillBeige text-mocha hover:text-espresso"
-          >
-            Mirrorless & DSLR (4)
-          </button>
-          <button
-            type="button"
-            data-cat="available-only"
-            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-display font-medium transition cursor-pointer bg-pillBeige text-mocha hover:text-espresso"
-          >
-            ● เฉพาะที่ว่างพร้อมจอง
-          </button>
-        </div>
-
-        <div class="text-[11px] text-mocha">
-          รับ-ส่งตัวเมืองเลย • เช็กคิวและจองออนไลน์ได้ตลอด 24 ชม.
-        </div>
-      </div>
+      <p class="service-note">รับ-ส่งตัวเมืองเลย • เช็กคิวและจองออนไลน์ได้ตลอด 24 ชม.</p>
     </section>
 
-    <!-- Camera Catalog Grid (Exact Reference Card Layout + Flat-Vector SVG Illustrations) -->
-    <section id="catalog-section" class="space-y-4">
-      <div id="camerasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    <!-- Camera Catalog Section -->
+    <section aria-label="รายการกล้องที่มีให้เช่า">
+      <div class="section-header">
+        <h2 class="section-title">รายการกล้องทั้งหมด 16 รุ่น/สี</h2>
+        <p id="resultCountLabel" class="section-sub">แสดง 16 รุ่น</p>
+      </div>
+      <div id="cameraGrid" class="camera-grid"></div>
     </section>
 
-    <!-- Real-Time Monthly Availability Calendar -->
-    <section id="calendar-section" class="cute-card rounded-3xl p-5 sm:p-7 space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-cardBorder pb-4">
+    <!-- Real-time Availability Calendar Section -->
+    <section id="calendarSection" class="calendar-card" aria-label="ปฏิทินเช็กวันว่างและไม่ว่างแบบเรียลไทม์">
+      <div class="cal-top-bar">
         <div>
-          <h2 class="font-display text-lg sm:text-xl font-bold text-espresso">
-            📅 ปฏิทินเช็กวันว่าง / ไม่ว่างแบบเรียลไทม์
-          </h2>
-          <p class="text-xs sm:text-sm text-mocha">
+          <h2 class="section-title">📅 ปฏิทินเช็กวันว่าง / ไม่ว่างแบบเรียลไทม์</h2>
+          <p class="section-sub">
             เลือกดูภาพรวมทั้งร้านหรือเจาะจงเฉพาะรุ่น/สี คลิกที่วันที่บนปฏิทินเพื่อดูสถานะและกดจองทันที
           </p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2 text-xs font-display font-medium">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mintBadgeBg text-mintBadgeText border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>ว่าง</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span>จองบางส่วน</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
-            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-            <span>ไม่ว่าง</span>
-          </span>
+        <div class="legend-row">
+          <span class="legend-item avail">● ว่าง</span>
+          <span class="legend-item partial">● จองบางส่วน</span>
+          <span class="legend-item busy">● ไม่ว่าง</span>
         </div>
       </div>
 
-      <!-- Calendar Scope Filter & Month Navigation -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-        <div class="md:col-span-5">
-          <label for="calendarCameraFilter" class="block text-xs font-display font-semibold text-mocha mb-1">
-            กรองปฏิทินตามรุ่นกล้อง / สี
-          </label>
-          <select
-            id="calendarCameraFilter"
-            class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-xs sm:text-sm font-medium text-espresso focus:outline-none focus:border-rosewood cursor-pointer"
-          ></select>
+      <div class="cal-controls">
+        <div class="cal-filter-wrap">
+          <label for="calendarCameraSelect" class="field-label">กรองปฏิทินตามรุ่นกล้อง / สี</label>
+          <select id="calendarCameraSelect" class="select-control">
+            <option value="ALL">ทุกกล้องในร้าน (ภาพรวม 16 รุ่น)</option>
+          </select>
         </div>
 
-        <div class="md:col-span-7 flex flex-wrap items-center justify-between md:justify-end gap-2 pt-0 md:pt-5">
-          <button
-            id="btnPrevMonth"
-            type="button"
-            class="px-3.5 py-2 rounded-2xl bg-pillBeige hover:bg-[#E5D7D1] text-espresso text-xs font-display font-semibold transition cursor-pointer"
-          >
-            ← เดือนก่อน
-          </button>
-          <div
-            id="calendarMonthLabel"
-            class="font-display font-bold text-sm sm:text-base text-espresso px-4 py-1.5 rounded-2xl bg-stagePink border border-stagePinkBorder min-w-44 text-center"
-          >
-            เดือน
-          </div>
-          <button
-            id="btnTodayMonth"
-            type="button"
-            class="px-3 py-2 rounded-2xl bg-creamBg hover:bg-pillBeige text-mocha border border-cardBorder text-xs font-display font-semibold transition cursor-pointer"
-          >
-            เดือนนี้
-          </button>
-          <button
-            id="btnNextMonth"
-            type="button"
-            class="px-3.5 py-2 rounded-2xl bg-pillBeige hover:bg-[#E5D7D1] text-espresso text-xs font-display font-semibold transition cursor-pointer"
-          >
-            เดือนถัดไป →
-          </button>
+        <div class="month-nav">
+          <button type="button" class="btn-pill" id="prevMonthBtn">← เดือนก่อน</button>
+          <span id="calendarMonthLabel" class="month-label">เดือน</span>
+          <button type="button" class="btn-pill" id="todayMonthBtn">เดือนนี้</button>
+          <button type="button" class="btn-pill" id="nextMonthBtn">เดือนถัดไป →</button>
         </div>
       </div>
 
-      <!-- Calendar Grid + Day Detail Drawer -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-7 space-y-2">
-          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] sm:text-xs font-display font-semibold text-mocha pb-1">
-            <div>อา.</div>
-            <div>จ.</div>
-            <div>อ.</div>
-            <div>พ.</div>
-            <div>พฤ.</div>
-            <div>ศ.</div>
-            <div>ส.</div>
-          </div>
-          <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
-        </div>
-
-        <!-- Day Detail Drawer -->
-        <div class="lg:col-span-5 rounded-3xl bg-creamBg border border-cardBorder p-4 sm:p-5 space-y-3.5">
-          <div class="flex items-start justify-between gap-2 border-b border-cardBorder pb-3">
-            <div>
-              <div class="text-[11px] font-display font-medium text-mocha">รายละเอียดคิวประจำวันที่</div>
-              <h3 id="selectedDayTitle" class="font-display text-base sm:text-lg font-bold text-espresso mt-0.5">
-                -
-              </h3>
-            </div>
-            <span id="selectedDaySummaryBadge" class="px-3 py-1 rounded-full text-xs font-display font-semibold">
-              -
-            </span>
-          </div>
-
-          <p id="selectedDayDescription" class="text-xs text-mocha leading-relaxed"></p>
-
-          <div id="selectedDateUnitsList" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
-        </div>
+      <div class="weekdays-grid">
+        <div>อา.</div>
+        <div>จ.</div>
+        <div>อ.</div>
+        <div>พ.</div>
+        <div>พฤ.</div>
+        <div>ศ.</div>
+        <div>ส.</div>
       </div>
+      <div id="calendarDaysGrid" class="days-grid"></div>
+
+      <div id="selectedDayDrawer" class="selected-day-drawer"></div>
     </section>
-
-    <!-- Live Active Bookings Queue (Privacy Protected on Public View) -->
-    <section id="queue-section" class="cute-card rounded-3xl p-5 sm:p-7 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cardBorder pb-3">
-        <div>
-          <h2 class="font-display text-lg sm:text-xl font-bold text-espresso">
-            คิวจองล่าสุดหน้าร้าน (อัปเดตเรียลไทม์)
-          </h2>
-          <p class="text-xs sm:text-sm text-mocha">
-            ข้อมูลเบอร์โทรและ LINE ของลูกค้าจะถูกซ่อนบนหน้าสาธารณะเพื่อความเป็นส่วนตัว (แสดงเฉพาะในโหมดเจ้าของร้าน)
-          </p>
-        </div>
-        <span class="text-xs font-display font-semibold px-3 py-1 rounded-full bg-mintBadgeBg text-mintBadgeText border border-emerald-200 self-start sm:self-auto">
-          ● ซิงก์สดอัตโนมัติ
-        </span>
-      </div>
-
-      <div id="liveQueueContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- PIN-Protected Admin / Owner Real-Time Console -->
-    <section id="adminConsoleSection" class="hidden cute-card rounded-3xl p-5 sm:p-7 space-y-6 border-2 border-rosewood">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cardBorder pb-4">
-        <div>
-          <span class="text-[11px] font-display font-semibold px-3 py-0.5 rounded-full bg-stagePink text-rosewood border border-stagePinkBorder">
-            OWNER REAL-TIME CONSOLE • ปลดล็อกแล้ว
-          </span>
-          <h2 class="font-display text-xl font-bold text-espresso mt-1.5">
-            จัดการคิวจองและสถานะกล้องทั้งหมด (16 รายการ)
-          </h2>
-          <p class="text-xs sm:text-sm text-mocha">
-            ตรวจสอบเบอร์ติดต่อ/LINE ลูกค้า กดยืนยันคิว ยกเลิกคิว หรือเปลี่ยนสถานะกล้องได้ทันที (อัปเดตทุกแท็บและ Firebase Realtime Database อัตโนมัติ)
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            id="btnAdminOpenFirebase"
-            type="button"
-            class="px-3.5 py-2 rounded-2xl bg-stagePink hover:bg-[#EDDCDD] text-rosewood border border-stagePinkBorder text-xs font-display font-semibold transition cursor-pointer"
-          >
-            🔥 ตั้งค่า Firebase DB
-          </button>
-          <button
-            id="btnResetDemoData"
-            type="button"
-            class="px-3.5 py-2 rounded-2xl bg-pillBeige hover:bg-[#E5D7D1] text-espresso text-xs font-display font-semibold transition cursor-pointer"
-          >
-            รีเซตข้อมูลเริ่มต้น
-          </button>
-          <button
-            id="btnLockAdmin"
-            type="button"
-            class="px-3.5 py-2 rounded-2xl bg-espresso text-white text-xs font-display font-semibold transition cursor-pointer"
-          >
-            ล็อกหลังบ้าน
-          </button>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <h3 class="font-display font-bold text-base text-espresso">
-          รายการคำขอจองทั้งหมด (แสดงข้อมูลติดต่อลูกค้าครบถ้วน)
-        </h3>
-        <div id="adminBookingsContainer" class="space-y-2.5"></div>
-      </div>
-
-      <div class="space-y-3 pt-2 border-t border-cardBorder">
-        <h3 class="font-display font-bold text-base text-espresso">
-          ควบคุมสถานะพร้อมให้เช่าของกล้องทั้ง 16 รายการ
-        </h3>
-        <div id="adminCamerasGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Minimal Cute Footer -->
-  <footer class="bg-white/80 border-t border-cardBorder mt-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-mocha">
-      <div class="font-display font-bold text-espresso">
-        บ้านกล้องเช่าเมืองเลย — CAMERA RENTAL LOEI 📸
-      </div>
-      <div>เช่ากล้องง่ายๆ ถ่ายสวยทุกช่วงเวลา • รับ-ส่งตัวเมืองเลย</div>
-    </div>
-  </footer>
-
-  <!-- Firebase Realtime Database Config Modal -->
-  <div
-    id="firebaseConfigModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/50 backdrop-blur-xs p-4"
-  >
-    <div class="cute-card rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 border-b border-cardBorder pb-3">
-        <div>
-          <div class="text-xs font-display font-semibold text-rosewood">FIREBASE REALTIME DATABASE (v10.12.2 COMPAT)</div>
-          <h3 class="font-display text-lg font-bold text-espresso mt-0.5">
-            เชื่อมต่อ Realtime Database ข้ามเครื่อง
-          </h3>
-        </div>
-        <button
-          id="btnCloseFirebaseModal"
-          type="button"
-          class="w-8 h-8 rounded-full bg-pillBeige hover:bg-[#E5D7D1] text-espresso flex items-center justify-center text-sm font-bold cursor-pointer"
-          aria-label="ปิดหน้าต่างตั้งค่า Firebase"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div class="rounded-2xl bg-creamBg border border-cardBorder p-3.5 text-xs text-mocha space-y-1.5">
-        <div class="font-display font-bold text-espresso">วิธีเชื่อมต่อ (โปรเจกต์ Cameraloei):</div>
-        <div>1. เปิด Firebase Console &gt; โปรเจกต์ของคุณ &gt; Project settings &gt; Your apps &gt; เลือก Web app แล้วคัดลอก <code class="text-espresso font-semibold">firebaseConfig</code> หรือ <code class="text-espresso font-semibold">databaseURL</code></div>
-        <div>2. วางอ็อบเจกต์ JSON หรือโค้ด <code class="text-espresso font-semibold">firebaseConfig</code> ด้านล่าง แล้วกดบันทึกเพื่อเริ่มซิงก์เรียลไทม์ด้วย <code class="text-espresso font-semibold">onValue</code>, <code class="text-espresso font-semibold">set</code>, <code class="text-espresso font-semibold">update</code> และ <code class="text-espresso font-semibold">remove</code></div>
-      </div>
-
-      <form id="firebaseConfigForm" class="space-y-3">
-        <div class="space-y-1">
-          <label for="firebaseDbPathInput" class="block text-xs font-display font-semibold text-espresso">
-            พาธฐานข้อมูลใน Realtime Database
-          </label>
-          <input
-            id="firebaseDbPathInput"
-            type="text"
-            value="cameraloei_store_v1"
-            class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-xs sm:text-sm font-mono text-espresso focus:outline-none focus:border-rosewood"
-          />
-        </div>
-
-        <div class="space-y-1">
-          <label for="firebaseConfigJsonInput" class="block text-xs font-display font-semibold text-espresso">
-            Firebase Config (JSON หรือ object จาก Firebase Console)
-          </label>
-          <textarea
-            id="firebaseConfigJsonInput"
-            rows="6"
-            placeholder='{
-  const firebaseConfig = {
-  apiKey: "AIzaSyCj3OjnfsaYuAs7ppmXTbOq_VQ8FJrvmbE",
-  authDomain: "cameraloei.firebaseapp.com",
-  databaseURL: "https://cameraloei-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "cameraloei",
-  storageBucket: "cameraloei.firebasestorage.app",
-  messagingSenderId: "243191116099",
-  appId: "1:243191116099:web:270d57a644a518e4be7ff6",
-  measurementId: "G-9X5ZL6ZFKJ"
-};
-            class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2.5 text-xs font-mono text-espresso focus:outline-none focus:border-rosewood"
-          ></textarea>
-        </div>
-
-        <div id="firebaseModalFeedback" class="text-xs font-medium text-mocha"></div>
-
-        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-          <button
-            id="btnDisconnectFirebase"
-            type="button"
-            class="px-3.5 py-2 rounded-2xl bg-pillBeige hover:bg-[#E5D7D1] text-espresso text-xs font-display font-semibold transition cursor-pointer"
-          >
-            ยกเลิกการเชื่อม DB
-          </button>
-          <button
-            type="submit"
-            class="btn-rosewood px-4 py-2 rounded-2xl text-xs sm:text-sm font-display font-semibold transition cursor-pointer"
-          >
-            บันทึกและเชื่อมต่อเรียลไทม์
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Admin PIN Gate Modal -->
-  <div
-    id="adminPinModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/50 backdrop-blur-xs p-4"
-  >
-    <div class="cute-card rounded-3xl max-w-sm w-full p-6 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div class="text-xs font-display font-semibold text-rosewood">สำหรับเจ้าของร้าน</div>
-          <h3 class="font-display text-lg font-bold text-espresso mt-0.5">
-            กรอกรหัส PIN เข้าจัดการร้าน
-          </h3>
-        </div>
-        <button
-          id="btnClosePinModal"
-          type="button"
-          class="w-8 h-8 rounded-full bg-pillBeige hover:bg-[#E5D7D1] text-espresso flex items-center justify-center text-sm font-bold cursor-pointer"
-          aria-label="ปิดหน้าต่างรหัสผ่าน"
-        >
-          ✕
-        </button>
-      </div>
-
-      <form id="adminPinForm" class="space-y-3">
-        <div>
-          <label for="adminPinInput" class="block text-xs font-medium text-mocha mb-1">
-            รหัส PIN 4 หลัก (รหัสเริ่มต้น: 1234)
-          </label>
-          <input
-            id="adminPinInput"
-            type="password"
-            inputmode="numeric"
-            maxlength="8"
-            required
-            placeholder="••••"
-            class="w-full rounded-2xl border border-cardBorder bg-creamBg px-4 py-2.5 text-center font-display text-lg tracking-[0.35em] text-espresso focus:outline-none focus:border-rosewood"
-          />
-        </div>
-        <div id="adminPinError" class="hidden text-xs font-medium text-rose-700">
-          รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
-        </div>
-        <button
-          type="submit"
-          class="btn-rosewood w-full py-2.5 px-4 rounded-2xl text-sm font-display font-semibold cursor-pointer"
-        >
-          ปลดล็อกแผงจัดการร้าน
-        </button>
-      </form>
-    </div>
   </div>
 
   <!-- Customer Booking Modal -->
-  <div
-    id="bookingModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/50 backdrop-blur-xs p-4"
-  >
-    <div class="cute-card rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 border-b border-cardBorder pb-3.5">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div
-            id="modalCameraVectorBox"
-            class="w-24 h-16 rounded-2xl vector-stage p-1.5 flex items-center justify-center shrink-0"
-          ></div>
-          <div class="min-w-0">
-            <div class="text-xs font-display font-semibold text-rosewood">แบบฟอร์มจองคิวกล้องเรียลไทม์</div>
-            <h3 id="modalCameraTitle" class="font-display text-base sm:text-lg font-bold text-espresso mt-0.5 leading-snug">
-              รุ่นกล้อง
-            </h3>
-            <p id="modalCameraSub" class="text-xs text-mocha truncate"></p>
-          </div>
-        </div>
-        <button
-          id="btnCloseBookingModal"
-          type="button"
-          class="w-8 h-8 rounded-full bg-pillBeige hover:bg-[#E5D7D1] text-espresso flex items-center justify-center text-sm font-bold cursor-pointer shrink-0"
-          aria-label="ปิดหน้าต่างจอง"
-        >
-          ✕
-        </button>
+  <div id="bookingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="bookingModalTitle" class="modal-title">จองคิวเช่ากล้อง</h3>
+        <button type="button" class="close-btn" id="closeBookingModal" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
+      <form id="bookingForm">
+        <div class="field-box" style="margin-bottom: 12px;">
+          <label for="bookingCameraSelect" class="field-label">เลือกรุ่นกล้อง / สี</label>
+          <select id="bookingCameraSelect" class="select-control" required></select>
+        </div>
 
-      <form id="bookingForm" class="space-y-3.5">
-        <input type="hidden" id="bookingCameraId" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <label for="bookingStartDate" class="block text-xs font-display font-semibold text-espresso">
-              วันที่รับกล้อง (เริ่มเช่า)
-            </label>
-            <input
-              id="bookingStartDate"
-              type="date"
-              required
-              class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-rosewood"
-            />
+        <div class="modal-grid-2">
+          <div class="field-box">
+            <label for="bookingStartInput" class="field-label">วันที่รับกล้อง</label>
+            <input type="date" id="bookingStartInput" class="input-control" required />
           </div>
+          <div class="field-box">
+            <label for="bookingEndInput" class="field-label">วันที่คืนกล้อง</label>
+            <input type="date" id="bookingEndInput" class="input-control" required />
+          </div>
+        </div>
 
-          <div class="space-y-1">
-            <label for="bookingEndDate" class="block text-xs font-display font-semibold text-espresso">
-              วันที่คืนกล้อง
-            </label>
+        <div class="modal-grid-2">
+          <div class="field-box">
+            <label for="renterNameInput" class="field-label">ชื่อผู้เช่า / ชื่อเล่น</label>
+            <input type="text" id="renterNameInput" class="input-control" placeholder="เช่น คุณเมย์" required />
+          </div>
+          <div class="field-box">
+            <label for="renterContactInput" class="field-label">เบอร์โทร หรือ Line / IG</label>
             <input
-              id="bookingEndDate"
-              type="date"
+              type="text"
+              id="renterContactInput"
+              class="input-control"
+              placeholder="เช่น 08x-xxx-xxxx หรือ @ig"
               required
-              class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-rosewood"
             />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <label for="bookingCustomerName" class="block text-xs font-display font-semibold text-espresso">
-              ชื่อผู้จอง
-            </label>
-            <input
-              id="bookingCustomerName"
-              type="text"
-              required
-              placeholder="เช่น คุณพิมพ์ชนก"
-              class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-rosewood"
-            />
-          </div>
-
-          <div class="space-y-1">
-            <label for="bookingCustomerContact" class="block text-xs font-display font-semibold text-espresso">
-              LINE ID / เบอร์โทรติดต่อ
-            </label>
-            <input
-              id="bookingCustomerContact"
-              type="text"
-              required
-              placeholder="เช่น @line หรือ 08x-xxx-xxxx"
-              class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-rosewood"
-            />
-            <p class="text-[10px] text-mocha">🔒 ซ่อนข้อมูลติดต่อบนหน้าสาธารณะ</p>
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <label for="bookingNote" class="block text-xs font-display font-semibold text-espresso">
-            จุดนัดรับกล้อง / หมายเหตุเพิ่มเติม
-          </label>
+        <div class="field-box">
+          <label for="renterNoteInput" class="field-label">จุดรับ-ส่งกล้องในเมืองเลย หรือหมายเหตุเพิ่มเติม</label>
           <input
-            id="bookingNote"
             type="text"
-            placeholder="เช่น นัดรับในตัวเมืองเลย ช่วง 10:00 น."
-            class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-sm text-espresso focus:outline-none focus:border-rosewood"
+            id="renterNoteInput"
+            class="input-control"
+            placeholder="เช่น รับหน้า ม.ราชภัฏเลย หรือ สนามบินเลย"
           />
         </div>
 
-        <!-- Automatic Multi-Day Quote & Live Conflict Check -->
-        <div class="rounded-2xl bg-stagePink/75 border border-stagePinkBorder p-4 space-y-1.5">
-          <div class="flex items-center justify-between text-xs text-mocha">
-            <span>ระยะเวลาเช่า: <strong id="modalDaysSummary" class="text-espresso">1 วัน</strong></span>
-            <span>เรทค่าเช่า: <strong id="modalRateSummary" class="text-espresso">0.-/วัน</strong></span>
-          </div>
-          <div class="flex items-baseline justify-between">
-            <span class="text-xs font-display font-semibold text-espresso">ยอดรวมค่าเช่าทั้งหมด</span>
-            <span id="modalTotalSummary" class="font-display text-xl font-bold text-rosewood">0.-</span>
-          </div>
-          <div id="modalConflictWarning" class="text-xs font-medium pt-1"></div>
-        </div>
+        <div id="bookingSummaryBox" class="booking-summary-box"></div>
 
-        <button
-          id="btnSubmitBooking"
-          type="submit"
-          class="btn-rosewood w-full py-3 px-4 rounded-2xl text-sm font-display font-semibold cursor-pointer shadow-xs"
-        >
-          ✓ ยืนยันส่งคำขอจองคิวกล้องนี้
-        </button>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-pill" id="cancelBookingBtn">ยกเลิก</button>
+          <button type="submit" class="btn-pill primary">ยืนยันส่งคำขอจองคิว</button>
+        </div>
       </form>
     </div>
   </div>
 
-  <!-- Firebase Compat SDK v10.12.2 -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- Admin PIN & Owner Console Modal -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="adminModalTitle" class="modal-title">🔒 หลังบ้านร้าน (บ้านกล้องเช่าเมืองเลย)</h3>
+        <button type="button" class="close-btn" id="closeAdminModal" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div id="adminPinGate">
+        <p class="section-sub" style="margin-bottom: 10px;">กรอกรหัสผ่านแอดมิน (PIN 4 หลัก) เพื่อจัดการคิวเช่า</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input
+            type="password"
+            id="adminPinInput"
+            class="input-control"
+            style="max-width:200px;"
+            maxlength="8"
+            placeholder="รหัสผ่าน PIN"
+          />
+          <button type="button" class="btn-pill primary" id="verifyPinBtn">เข้าสู่ระบบหลังบ้าน</button>
+        </div>
+        <p id="pinErrorMsg" style="color:var(--busy-text); font-size:0.8rem; margin:8px 0 0; display:none;">
+          รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้งครับ
+        </p>
+      </div>
+
+      <div id="adminConsoleBody" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <span id="adminQueueCountLabel" class="chip-days">คิวทั้งหมด: 0 รายการ</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-pill danger" id="resetSampleBookingsBtn">รีเซตข้อมูลทดสอบ</button>
+            <button type="button" class="btn-pill" id="lockAdminBtn">ออกจากระบบ</button>
+          </div>
+        </div>
+        <div id="adminQueueList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Config Modal -->
+  <div id="firebaseModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="firebaseModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="firebaseModalTitle" class="modal-title">🔥 ตั้งค่า Firebase Realtime Database</h3>
+        <button type="button" class="close-btn" id="closeFirebaseModal" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <p class="section-sub" style="margin-bottom: 10px;">
+        ตั้งค่าเริ่มต้นผูกกับโปรเจกต์ <strong>cameraloei</strong> (<code>asia-southeast1</code>) เรียบร้อยแล้ว สามารถแก้ไขหรือบันทึกใหม่ได้ทันที
+      </p>
+      <div class="field-box" style="margin-bottom: 12px;">
+        <label for="firebaseConfigTextarea" class="field-label">Firebase Config (JSON หรือ Object)</label>
+        <textarea
+          id="firebaseConfigTextarea"
+          class="input-control"
+          rows="9"
+          style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem;"
+        ></textarea>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+        <button type="button" class="btn-pill" id="restoreDefaultConfigBtn">คืนค่าเริ่มต้น cameraloei</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-pill" id="cancelFirebaseBtn">ปิด</button>
+          <button type="button" class="btn-pill primary" id="saveFirebaseConfigBtn">บันทึกและเชื่อมต่อใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
   <script>
-    /**
-     * Custom minimalist flat-vector SVG camera illustration generator
-     * Matches the clean kawaii/studio vector aesthetic from the reference screenshot:
-     * - Compact digital cameras: rounded body, top shutter button, metallic outer ring,
-     *   dark glass lens + highlight reflection, yellow/warm flash window, brand pill ("CANON")
-     * - DSLR & Mirrorless bodies: pentaprism viewfinder hump, grip, protruding multi-ring lens,
-     *   mode dial, and brand label
-     */
-    function buildCameraVectorSvg(camera, compact = false) {
-      const v = camera.vector;
-      const wClass = compact ? 'w-14 h-10' : 'w-44 h-28 sm:w-48 sm:h-32';
+    (function () {
+      "use strict";
 
-      if (v.kind === 'dslr' || v.kind === 'mirrorless') {
-        const isWhiteMint = v.theme === 'white-mint';
-        const bodyFill = isWhiteMint ? '#F7F5F2' : '#2D2C30';
-        const bodyStroke = isWhiteMint ? '#C9C3BC' : '#1B1A1D';
-        const gripFill = isWhiteMint ? '#9CC4BC' : '#222125';
-        const topCapFill = isWhiteMint ? '#EAE6E1' : '#38373C';
-        const lensBarrel = isWhiteMint ? '#D8DADF' : '#252429';
-        const lensRing = isWhiteMint ? '#8E949E' : '#4A4950';
-        const brandColor = isWhiteMint ? '#383432' : '#F3F2F5';
-        const badgeText = v.brandText || 'NIKON';
-        const accentColor = v.accent || '#D9383A';
+      // -----------------------------------------------------------------------
+      // 1. Default Firebase Configuration for "cameraloei" (asia-southeast1)
+      // -----------------------------------------------------------------------
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCj3OjnfsaYuAs7ppmXTbOq_VQ8FJrvmbE",
+        authDomain: "cameraloei.firebaseapp.com",
+        databaseURL: "https://cameraloei-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "cameraloei",
+        storageBucket: "cameraloei.firebasestorage.app",
+        messagingSenderId: "243191116099",
+        appId: "1:243191116099:web:270d57a644a518e4be7ff6",
+        measurementId: "G-9X5ZL6ZFKJ"
+      };
 
-        if (v.kind === 'mirrorless') {
+      const ADMIN_PIN = "1234";
+      const STORAGE_BOOKINGS_KEY = "loei_camera_bookings_v1";
+      const STORAGE_CONFIG_KEY = "loei_camera_firebase_config_v1";
+      const BROADCAST_CHANNEL_NAME = "loei_camera_realtime_channel";
+      const INCLUDED_ACCESSORIES = ["กระเป๋า", "กล้อง", "แบต", "เมม", "ที่ชาร์จ", "ที่ดึงรูปภาพ"];
+
+      // -----------------------------------------------------------------------
+      // 2. Full 16 Camera Models / Colors Catalog
+      // -----------------------------------------------------------------------
+      const CAMERAS = [
+        {
+          id: "canon-ixy-930-gold",
+          name: "Canon IXY 930 IS (สีทอง)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีทอง",
+          specs: "สีทอง • 12.1 MP • ซูม 4x • จอ 2.7 นิ้ว",
+          prices: { d1: 180, d3: 540, d5: 900 },
+          art: { body: "#DFB564", accent: "#8C6523", lens: "#2D2A28", flash: "#F8E3A1", style: "ixus" }
+        },
+        {
+          id: "canon-ixy-210f-pink",
+          name: "Canon IXY 210F (สีชมพู)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีชมพู",
+          specs: "สีชมพู • 12.1 MP • ซูม 4x • โทนหวาน Y2K",
+          prices: { d1: 170, d3: 510, d5: 850 },
+          art: { body: "#F2A7B8", accent: "#9C465C", lens: "#2E292B", flash: "#FFE6EC", style: "ixus" }
+        },
+        {
+          id: "canon-ixus-115-silver",
+          name: "Canon IXUS 115 HS (สีเงิน)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีเงิน",
+          specs: "สีเงิน • 12.1 MP • Full HD • บอดี้บางเบา",
+          prices: { d1: 170, d3: 510, d5: 850 },
+          art: { body: "#D7DCE2", accent: "#6B7480", lens: "#25292E", flash: "#F6F8FA", style: "ixus" }
+        },
+        {
+          id: "canon-ixus-85-black",
+          name: "Canon IXUS 85 IS (สีดำ)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีดำ",
+          specs: "สีดำ • 10.0 MP • ซูม 3.8x • มินิมอลคลาสสิก",
+          prices: { d1: 150, d3: 450, d5: 750 },
+          art: { body: "#3C3836", accent: "#8F7E6E", lens: "#1D1B1A", flash: "#C9B9A6", style: "ixus" }
+        },
+        {
+          id: "fujifilm-finepix-z90-pink",
+          name: "Fujifilm FinePix Z90 (สีชมพู)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีชมพู",
+          specs: "สีชมพู • 14.2 MP • จอสัมผัส • โทนฟิล์มฟูจิ",
+          prices: { d1: 160, d3: 480, d5: 800 },
+          art: { body: "#E889A4", accent: "#7E3B50", lens: "#2B2628", flash: "#FFE2EA", style: "slider" }
+        },
+        {
+          id: "fujifilm-finepix-f60-silver",
+          name: "Fujifilm FinePix F60fd (สีเงิน)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีเงิน",
+          specs: "สีเงิน • 12.0 MP • ซูม 3x • สีละมุนนวลตา",
+          prices: { d1: 160, d3: 480, d5: 800 },
+          art: { body: "#CFD5DC", accent: "#5E6772", lens: "#26292D", flash: "#EEF2F6", style: "compact" }
+        },
+        {
+          id: "casio-exilim-z2000-pink",
+          name: "Casio Exilim EX-Z2000 (สีชมพู)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีชมพู",
+          specs: "สีชมพู • 14.1 MP • ซูม 5x • แฟลชสดใสสไตล์ Y2K",
+          prices: { d1: 160, d3: 480, d5: 800 },
+          art: { body: "#F39BB5", accent: "#914159", lens: "#2C2729", flash: "#FFE6EE", style: "compact" }
+        },
+        {
+          id: "casio-exilim-z330-mint",
+          name: "Casio Exilim EX-Z330 (สีมิ้นต์)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีมิ้นต์",
+          specs: "สีมิ้นต์ • 12.1 MP • พกง่าย • โทนพาสเทลสดใส",
+          prices: { d1: 150, d3: 450, d5: 750 },
+          art: { body: "#9ED9C8", accent: "#3F7A6A", lens: "#262D2A", flash: "#E8FAF4", style: "compact" }
+        },
+        {
+          id: "nikon-coolpix-s3100-purple",
+          name: "Nikon Coolpix S3100 (สีม่วง)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีม่วง",
+          specs: "สีม่วง • 14.0 MP • ซูม 5x • สีสกินโทนสวย",
+          prices: { d1: 150, d3: 450, d5: 750 },
+          art: { body: "#B89CE0", accent: "#5A427E", lens: "#27252C", flash: "#F2EAFF", style: "compact" }
+        },
+        {
+          id: "nikon-coolpix-s6000-red",
+          name: "Nikon Coolpix S6000 (สีแดง)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีแดง",
+          specs: "สีแดง • 14.2 MP • เลนส์ไวด์ • ถ่ายคาเฟ่โดดเด่น",
+          prices: { d1: 170, d3: 510, d5: 850 },
+          art: { body: "#D95D5D", accent: "#7E2929", lens: "#292323", flash: "#FFE3E3", style: "compact" }
+        },
+        {
+          id: "sony-cybershot-w350-blue",
+          name: "Sony Cyber-shot DSC-W350 (สีฟ้า)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีฟ้า",
+          specs: "สีฟ้า • 14.1 MP • เลนส์ Carl Zeiss • บางเฉียบ",
+          prices: { d1: 170, d3: 510, d5: 850 },
+          art: { body: "#8EC5E8", accent: "#3B6E8C", lens: "#23292E", flash: "#EBF7FF", style: "ixus" }
+        },
+        {
+          id: "olympus-fe-340-cream",
+          name: "Olympus FE-340 (สีครีม)",
+          category: "COMPACT_Y2K",
+          categoryLabel: "กล้องคอมแพค Y2K",
+          colorName: "สีครีม",
+          specs: "สีครีม • 8.0 MP • ซูม 5x • โทนวินเทจละมุน",
+          prices: { d1: 150, d3: 450, d5: 750 },
+          art: { body: "#EFE3CE", accent: "#887354", lens: "#2B2723", flash: "#FFF9EE", style: "compact" }
+        },
+        {
+          id: "olympus-pen-epl7-silver",
+          name: "Olympus PEN E-PL7 (สีเงิน)",
+          category: "MIRRORLESS_DSLR",
+          categoryLabel: "Mirrorless & DSLR",
+          colorName: "สีเงิน",
+          specs: "สีเงิน • 16.1 MP • จอพับเซลฟี่ • Mirrorless ยอดฮิต",
+          prices: { d1: 320, d3: 920, d5: 1480 },
+          art: { body: "#D8D2C8", accent: "#5C4938", lens: "#262423", flash: "#F8F4EE", style: "mirrorless" }
+        },
+        {
+          id: "fujifilm-xa3-brown",
+          name: "Fujifilm X-A3 (สีน้ำตาล)",
+          category: "MIRRORLESS_DSLR",
+          categoryLabel: "Mirrorless & DSLR",
+          colorName: "สีน้ำตาล",
+          specs: "สีน้ำตาล • 24.2 MP • จอพับ 180° • โทนฟิล์มฟูจิแท้",
+          prices: { d1: 350, d3: 1000, d5: 1600 },
+          art: { body: "#8A5A44", accent: "#4A2E21", lens: "#232120", flash: "#EBD7C8", style: "mirrorless" }
+        },
+        {
+          id: "sony-a5100-white",
+          name: "Sony α5100 (สีขาว)",
+          category: "MIRRORLESS_DSLR",
+          categoryLabel: "Mirrorless & DSLR",
+          colorName: "สีขาว",
+          specs: "สีขาว • 24.3 MP • โฟกัสไว • ถ่ายภาพนิ่งและวิดีโอ",
+          prices: { d1: 340, d3: 970, d5: 1550 },
+          art: { body: "#F3EFE9", accent: "#7B7267", lens: "#252526", flash: "#FFFFFF", style: "mirrorless" }
+        },
+        {
+          id: "canon-eos-m10-black",
+          name: "Canon EOS M10 (สีดำ)",
+          category: "MIRRORLESS_DSLR",
+          categoryLabel: "Mirrorless & DSLR",
+          colorName: "สีดำ",
+          specs: "สีดำ • 18.0 MP • จอพับเซลฟี่ • ใช้งานง่ายโทนใส",
+          prices: { d1: 290, d3: 840, d5: 1350 },
+          art: { body: "#353230", accent: "#7D6A58", lens: "#1C1B1A", flash: "#C6B7A7", style: "mirrorless" }
+        }
+      ];
+
+      // -----------------------------------------------------------------------
+      // 3. Date Utilities & Sample Queue Helper
+      // -----------------------------------------------------------------------
+      function toIsoDate(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDaysIso(isoDate, deltaDays) {
+        const parts = isoDate.split("-").map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+        return toIsoDate(dt);
+      }
+
+      function formatThaiDate(isoDate) {
+        if (!isoDate) return "-";
+        const parts = isoDate.split("-").map(Number);
+        if (parts.length !== 3) return isoDate;
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        const thaiMonths = [
+          "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+          "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
+        ];
+        return `${dt.getDate()} ${thaiMonths[dt.getMonth()]} ${dt.getFullYear() + 543}`;
+      }
+
+      function countRentalDays(startIso, endIso) {
+        if (!startIso || !endIso) return 1;
+        const [sy, sm, sd] = startIso.split("-").map(Number);
+        const [ey, em, ed] = endIso.split("-").map(Number);
+        const sUtc = Date.UTC(sy, sm - 1, sd);
+        const eUtc = Date.UTC(ey, em - 1, ed);
+        const diff = Math.round((eUtc - sUtc) / 86400000);
+        return diff >= 0 ? diff + 1 : 1;
+      }
+
+      function calculateRentalTotal(camera, days) {
+        const d = Math.max(1, Number(days) || 1);
+        if (d === 1) return camera.prices.d1;
+        if (d === 3) return camera.prices.d3;
+        if (d === 5) return camera.prices.d5;
+        if (d < 3) return d * camera.prices.d1;
+        if (d < 5) {
+          const perDay3 = camera.prices.d3 / 3;
+          return Math.round(perDay3 * d);
+        }
+        const perDay5 = camera.prices.d5 / 5;
+        return Math.round(perDay5 * d);
+      }
+
+      function rangesOverlap(aStart, aEnd, bStart, bEnd) {
+        return aStart <= bEnd && bStart <= aEnd;
+      }
+
+      function getInitialSampleBookings() {
+        const today = toIsoDate(new Date());
+        return [
+          {
+            id: "seed-1",
+            cameraId: "canon-ixy-930-gold",
+            startDate: addDaysIso(today, 2),
+            endDate: addDaysIso(today, 4),
+            renterName: "คุณพลอย",
+            renterContact: "089-123-4567",
+            note: "รับหน้าโรงแรมเลยพาเลซ",
+            status: "confirmed",
+            createdAt: Date.now() - 3600000
+          },
+          {
+            id: "seed-2",
+            cameraId: "fujifilm-xa3-brown",
+            startDate: addDaysIso(today, 1),
+            endDate: addDaysIso(today, 2),
+            renterName: "คุณต้า",
+            renterContact: "@taa.loei",
+            note: "ทริปเชียงคาน",
+            status: "pending",
+            createdAt: Date.now() - 1800000
+          }
+        ];
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. Application State
+      // -----------------------------------------------------------------------
+      const todayIso = toIsoDate(new Date());
+      const state = {
+        bookings: [],
+        startDate: todayIso,
+        endDate: addDaysIso(todayIso, 1),
+        searchQuery: "",
+        category: "ALL",
+        onlyAvailable: false,
+        calendarCameraId: "ALL",
+        calendarYear: new Date().getFullYear(),
+        calendarMonth: new Date().getMonth(),
+        selectedCalendarDay: null,
+        adminUnlocked: false,
+        syncMode: "fallback", // "live" | "fallback"
+        lastSyncTime: null
+      };
+
+      let broadcastChannel = null;
+      try {
+        if ("BroadcastChannel" in window) {
+          broadcastChannel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+          broadcastChannel.onmessage = (event) => {
+            if (event && event.data && event.data.type === "BOOKINGS_UPDATED" && Array.isArray(event.data.bookings)) {
+              state.bookings = normalizeBookings(event.data.bookings);
+              saveBookingsLocal(state.bookings, false);
+              state.lastSyncTime = new Date();
+              renderAll();
+            }
+          };
+        }
+      } catch (err) {
+        // Ignore BroadcastChannel errors in restricted contexts
+      }
+
+      function normalizeBookings(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw
+          .filter((item) => item && item.cameraId && item.startDate && item.endDate)
+          .map((item) => ({
+            id: String(item.id || "bk-" + Math.random().toString(36).slice(2, 9)),
+            cameraId: String(item.cameraId),
+            startDate: String(item.startDate),
+            endDate: String(item.endDate) >= String(item.startDate) ? String(item.endDate) : String(item.startDate),
+            renterName: String(item.renterName || "ลูกค้าทั่วไป"),
+            renterContact: String(item.renterContact || "-"),
+            note: String(item.note || ""),
+            status: item.status === "confirmed" ? "confirmed" : "pending",
+            createdAt: Number(item.createdAt || Date.now())
+          }));
+      }
+
+      function loadBookingsLocal() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_BOOKINGS_KEY);
+          if (!raw) {
+            const seeded = getInitialSampleBookings();
+            window.localStorage.setItem(STORAGE_BOOKINGS_KEY, JSON.stringify(seeded));
+            return seeded;
+          }
+          const parsed = JSON.parse(raw);
+          return normalizeBookings(parsed);
+        } catch (err) {
+          return getInitialSampleBookings();
+        }
+      }
+
+      function saveBookingsLocal(bookingsList, emitBroadcast = true) {
+        try {
+          window.localStorage.setItem(STORAGE_BOOKINGS_KEY, JSON.stringify(bookingsList));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+        if (emitBroadcast && broadcastChannel) {
+          try {
+            broadcastChannel.postMessage({ type: "BOOKINGS_UPDATED", bookings: bookingsList });
+          } catch (err) {
+            // Ignore postMessage errors
+          }
+        }
+      }
+
+      function loadFirebaseConfig() {
+        try {
+          const saved = window.localStorage.getItem(STORAGE_CONFIG_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed === "object" && parsed.databaseURL) {
+              return { ...DEFAULT_FIREBASE_CONFIG, ...parsed };
+            }
+          }
+        } catch (err) {
+          // Fall back to default config
+        }
+        return { ...DEFAULT_FIREBASE_CONFIG };
+      }
+
+      function saveFirebaseConfig(cfg) {
+        window.localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. Firebase Realtime Database Sync Engine (with Resilient Fallback)
+      // -----------------------------------------------------------------------
+      let rtdbRef = null;
+      let rtdbListener = null;
+
+      function updateSyncBadge() {
+        const badge = document.getElementById("syncStatusBadge");
+        const textEl = document.getElementById("syncStatusText");
+        if (!badge || !textEl) return;
+
+        const timeLabel = state.lastSyncTime
+          ? state.lastSyncTime.toLocaleTimeString("th-TH", { hour12: false })
+          : "--:--:--";
+
+        if (state.syncMode === "live") {
+          badge.className = "sync-pill live";
+          textEl.textContent = `FIREBASE REALTIME • อัปเดตล่าสุด: ${timeLabel}`;
+        } else {
+          badge.className = "sync-pill fallback";
+          textEl.textContent = `LOCAL + TAB SYNC • อัปเดตล่าสุด: ${timeLabel}`;
+        }
+      }
+
+      function detachRealtimeListener() {
+        try {
+          if (rtdbRef && rtdbListener) {
+            rtdbRef.off("value", rtdbListener);
+          }
+        } catch (err) {
+          // Ignore detach errors
+        }
+        rtdbRef = null;
+        rtdbListener = null;
+      }
+
+      function initRealtimeDatabase(configObj) {
+        detachRealtimeListener();
+
+        if (!window.firebase || !configObj || !configObj.databaseURL) {
+          state.syncMode = "fallback";
+          updateSyncBadge();
+          return;
+        }
+
+        try {
+          const appName = "cameraloei_app_" + (configObj.projectId || "default");
+          let targetApp = null;
+          const existing = (window.firebase.apps || []).find((a) => a.name === appName);
+          if (existing) {
+            targetApp = existing;
+          } else {
+            targetApp = window.firebase.initializeApp(configObj, appName);
+          }
+
+          const db = window.firebase.database(targetApp);
+          rtdbRef = db.ref("/bookings");
+
+          rtdbListener = rtdbRef.on(
+            "value",
+            (snapshot) => {
+              const val = snapshot.val();
+              if (val && typeof val === "object") {
+                const list = Array.isArray(val)
+                  ? val.filter(Boolean)
+                  : Object.entries(val).map(([key, row]) => ({
+                      ...(typeof row === "object" && row !== null ? row : {}),
+                      id: row && row.id ? row.id : key
+                    }));
+                state.bookings = normalizeBookings(list);
+                saveBookingsLocal(state.bookings, true);
+              } else {
+                // If Firebase node is empty and local has items, push local items once so /bookings stays populated
+                if (state.bookings.length > 0) {
+                  persistBookingsToCloud(state.bookings, false);
+                } else {
+                  state.bookings = [];
+                  saveBookingsLocal([], true);
+                }
+              }
+              state.syncMode = "live";
+              state.lastSyncTime = new Date();
+              updateSyncBadge();
+              renderAll();
+            },
+            () => {
+              state.syncMode = "fallback";
+              updateSyncBadge();
+            }
+          );
+        } catch (err) {
+          state.syncMode = "fallback";
+          updateSyncBadge();
+        }
+      }
+
+      function persistBookingsToCloud(bookingsList, showFeedback = true) {
+        state.bookings = normalizeBookings(bookingsList);
+        saveBookingsLocal(state.bookings, true);
+        state.lastSyncTime = new Date();
+        updateSyncBadge();
+        renderAll();
+
+        if (rtdbRef) {
+          const mapObj = {};
+          state.bookings.forEach((b) => {
+            mapObj[b.id] = b;
+          });
+          rtdbRef
+            .set(mapObj)
+            .then(() => {
+              state.syncMode = "live";
+              state.lastSyncTime = new Date();
+              updateSyncBadge();
+              if (showFeedback) showToast("ซิงค์ข้อมูลกับ Firebase Realtime Database เรียบร้อยแล้ว");
+            })
+            .catch(() => {
+              state.syncMode = "fallback";
+              updateSyncBadge();
+              if (showFeedback) showToast("บันทึกในเครื่องแล้ว (กำลังรอการเชื่อมต่อฐานข้อมูล)");
+            });
+        } else if (showFeedback) {
+          showToast("บันทึกข้อมูลเรียบร้อยแล้ว");
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. Minimalist Flat-Vector SVG Camera Artwork Generator
+      // -----------------------------------------------------------------------
+      function renderCameraSvg(cam) {
+        const art = cam.art || {
+          body: "#DFB564",
+          accent: "#8C6523",
+          lens: "#2D2A28",
+          flash: "#F8E3A1",
+          style: "compact"
+        };
+
+        if (art.style === "mirrorless") {
           return `
-            <svg viewBox="0 0 220 140" class="${wClass} select-none drop-shadow-xs" aria-label="${camera.name}">
-              <!-- Top Dials & Shutter -->
-              <rect x="44" y="25" width="22" height="8" rx="3" fill="${topCapFill}" stroke="${bodyStroke}" stroke-width="2"/>
-              <rect x="152" y="24" width="24" height="9" rx="3" fill="${topCapFill}" stroke="${bodyStroke}" stroke-width="2"/>
-              <rect x="92" y="26" width="36" height="7" rx="3" fill="${topCapFill}" stroke="${bodyStroke}" stroke-width="2"/>
-              <!-- Main Mirrorless Body -->
-              <rect x="34" y="32" width="152" height="84" rx="14" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="2.5"/>
-              <!-- Mint / Leatherette Wrap -->
-              <path d="M35 50 H185 V102 A13 13 0 0 1 172 115 H48 A13 13 0 0 1 35 102 Z" fill="${gripFill}"/>
-              <!-- Top Plate Line -->
-              <line x1="35" y1="50" x2="185" y2="50" stroke="${bodyStroke}" stroke-width="1.8"/>
-              <!-- Brand Name -->
-              <text x="58" y="44" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9.5" font-weight="700" fill="${brandColor}" letter-spacing="0.5">${badgeText}</text>
-              <!-- Focus Assist Lamp -->
-              <circle cx="168" cy="60" r="3.5" fill="#FFFFFF" stroke="${bodyStroke}" stroke-width="1.5"/>
-              <!-- Protruding Kit Lens -->
-              <circle cx="116" cy="79" r="36" fill="${lensBarrel}" stroke="${bodyStroke}" stroke-width="2.5"/>
-              <circle cx="116" cy="79" r="30" fill="${lensRing}" stroke="${bodyStroke}" stroke-width="1.8"/>
-              <circle cx="116" cy="79" r="23" fill="#1F2229"/>
-              <circle cx="116" cy="79" r="14" fill="#12161F" stroke="#3B4252" stroke-width="1.5"/>
-              <!-- Glass Reflection -->
-              <circle cx="110" cy="73" r="4.2" fill="#FFFFFF" opacity="0.88"/>
-              <circle cx="122" cy="85" r="2" fill="#93C5FD" opacity="0.65"/>
+            <svg viewBox="0 0 200 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="44" y="25" width="112" height="14" rx="5" fill="${art.accent}" />
+              <rect x="64" y="18" width="28" height="9" rx="3" fill="${art.body}" stroke="${art.accent}" stroke-width="2" />
+              <rect x="118" y="19" width="22" height="8" rx="3" fill="${art.accent}" />
+              <rect x="28" y="34" width="144" height="74" rx="18" fill="${art.body}" stroke="${art.accent}" stroke-width="2.5" />
+              <circle cx="100" cy="72" r="28" fill="${art.accent}" />
+              <circle cx="100" cy="72" r="22" fill="${art.lens}" stroke="#F6EFE6" stroke-width="2" />
+              <circle cx="100" cy="72" r="11" fill="#18202C" />
+              <circle cx="93" cy="65" r="4" fill="#FFFFFF" fill-opacity="0.65" />
+              <rect x="44" y="45" width="16" height="10" rx="3" fill="${art.flash}" />
             </svg>
           `;
         }
 
-        // DSLR Body (Nikon D600 / D610 + Sigma Art)
-        const hasExtraLens = v.extraLens === true;
         return `
-          <svg viewBox="0 0 230 140" class="${wClass} select-none drop-shadow-xs" aria-label="${camera.name}">
-            ${
-              hasExtraLens
-                ? `
-              <!-- Separate Pro Sigma 50mm Art Lens beside body -->
-              <g transform="translate(18, 28)">
-                <rect x="4" y="8" width="38" height="78" rx="6" fill="#26252A" stroke="#161518" stroke-width="2.2"/>
-                <rect x="2" y="4" width="42" height="14" rx="4" fill="#323137" stroke="#161518" stroke-width="2"/>
-                <rect x="4" y="34" width="38" height="14" fill="#3B3A42"/>
-                <rect x="4" y="58" width="38" height="4" fill="#D4AF37"/>
-                <text x="23" y="75" text-anchor="middle" font-family="Prompt, sans-serif" font-size="6.5" font-weight="700" fill="#E5E7EB">50mm Art</text>
-              </g>
-            `
-                : ''
-            }
-            <g transform="translate(${hasExtraLens ? 26 : 0}, 0)">
-              <!-- Pentaprism Viewfinder Hump -->
-              <path d="M84 34 L94 18 H136 L146 34 Z" fill="${topCapFill}" stroke="${bodyStroke}" stroke-width="2.4" stroke-linejoin="round"/>
-              <!-- Mode Dial & Shutter -->
-              <rect x="46" y="25" width="22" height="9" rx="3" fill="${topCapFill}" stroke="${bodyStroke}" stroke-width="2"/>
-              <rect x="155" y="26" width="20" height="8" rx="3" fill="${topCapFill}" stroke="${bodyStroke}" stroke-width="2"/>
-              <!-- Main DSLR Body -->
-              <rect x="36" y="32" width="158" height="86" rx="15" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="2.5"/>
-              <!-- Ergonomic Grip -->
-              <rect x="154" y="36" width="36" height="78" rx="12" fill="${gripFill}" stroke="${bodyStroke}" stroke-width="1.8"/>
-              <!-- Signature Red Grip Stripe -->
-              <path d="M156 46 Q165 50 163 62" fill="none" stroke="${accentColor}" stroke-width="3.2" stroke-linecap="round"/>
-              <!-- Brand Label on Prism -->
-              <text x="115" y="30" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF" letter-spacing="0.4">${badgeText}</text>
-              <!-- Model Badge -->
-              <rect x="48" y="45" width="24" height="11" rx="3" fill="#1B1A1D"/>
-              <text x="60" y="53" text-anchor="middle" font-family="Prompt, sans-serif" font-size="6.5" font-weight="700" fill="#E5E7EB">${v.modelTag || 'FX'}</text>
-              <!-- Protruding Lens Barrel -->
-              <circle cx="115" cy="77" r="37" fill="${lensBarrel}" stroke="${bodyStroke}" stroke-width="2.5"/>
-              <circle cx="115" cy="77" r="31" fill="${lensRing}" stroke="${bodyStroke}" stroke-width="1.8"/>
-              ${v.goldRing ? `<circle cx="115" cy="77" r="27.5" fill="none" stroke="#D4AF37" stroke-width="2"/>` : ''}
-              <circle cx="115" cy="77" r="24" fill="#1A1D24"/>
-              <circle cx="115" cy="77" r="15" fill="#10141D" stroke="#374151" stroke-width="1.5"/>
-              <!-- Lens Glass Reflection -->
-              <circle cx="109" cy="71" r="4.5" fill="#FFFFFF" opacity="0.9"/>
-              <circle cx="121" cy="83" r="2.2" fill="#A7F3D0" opacity="0.65"/>
-            </g>
+          <svg viewBox="0 0 200 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="26" y="32" width="148" height="74" rx="16" fill="${art.body}" stroke="${art.accent}" stroke-width="2.5" />
+            <rect x="122" y="25" width="32" height="9" rx="4" fill="${art.accent}" />
+            <rect x="40" y="44" width="20" height="13" rx="4" fill="${art.flash}" stroke="${art.accent}" stroke-width="1.5" />
+            <circle cx="67" cy="48" r="3" fill="${art.accent}" />
+            <circle cx="106" cy="69" r="24" fill="${art.accent}" />
+            <circle cx="106" cy="69" r="18" fill="${art.lens}" stroke="#FFFDF9" stroke-width="2" />
+            <circle cx="106" cy="69" r="8" fill="#1B222E" />
+            <circle cx="100" cy="63" r="3.5" fill="#FFFFFF" fill-opacity="0.7" />
+            <rect x="140" y="52" width="20" height="34" rx="6" fill="${art.accent}" fill-opacity="0.22" />
           </svg>
         `;
       }
 
-      // Compact Digital Camera (Canon IXUS / IXY / PowerShot style matching reference image)
-      const bodyFill = v.bodyColor || '#D9DCE2';
-      const bodyHighlight = v.highlightColor || '#FFFFFF';
-      const brandPillBg = v.pillColor || 'rgba(255,255,255,0.22)';
-      const brandTextColor = v.textColor || '#FFFFFF';
-      const outerRingColor = v.ringOuter || '#E6E8EC';
-      const innerRingColor = v.ringInner || '#B6BBC4';
-      const flashFill = v.flashColor || '#F7D23E';
-
-      return `
-        <svg viewBox="0 0 220 140" class="${wClass} select-none drop-shadow-xs" aria-label="${camera.name}">
-          <!-- Shutter Button -->
-          <rect x="48" y="25" width="26" height="8" rx="4" fill="#B8BDC6" stroke="#3A3537" stroke-width="2"/>
-          <!-- Main Rounded Compact Camera Body -->
-          <rect x="26" y="31" width="168" height="84" rx="18" fill="${bodyFill}" stroke="#3A3537" stroke-width="2.6"/>
-          <!-- Soft Top Sheen -->
-          <path d="M44 34 H176" stroke="${bodyHighlight}" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
-
-          <!-- Brand Label Pill on Left (matching reference screenshot) -->
-          <rect x="38" y="65" width="44" height="17" rx="8.5" fill="${brandPillBg}"/>
-          <text
-            x="60"
-            y="76.5"
-            text-anchor="middle"
-            font-family="Prompt, sans-serif"
-            font-size="8.5"
-            font-weight="700"
-            fill="${brandTextColor}"
-            letter-spacing="0.4"
-          >
-            CANON
-          </text>
-
-          <!-- Flash Window on Top Right (yellow-gold rectangle matching reference) -->
-          <rect x="155" y="42" width="25" height="11" rx="3.5" fill="${flashFill}" stroke="#3A3537" stroke-width="1.8"/>
-
-          <!-- Metallic Outer Lens Ring -->
-          <circle cx="122" cy="75" r="31" fill="${outerRingColor}" stroke="#3A3537" stroke-width="2.4"/>
-          <circle cx="122" cy="75" r="25" fill="${innerRingColor}" stroke="#3A3537" stroke-width="1.5"/>
-
-          <!-- Dark Lens Barrel & Glass Element -->
-          <circle cx="122" cy="75" r="19" fill="#1F242D"/>
-          <circle cx="122" cy="75" r="12" fill="#131720" stroke="#3B4252" stroke-width="1.4"/>
-
-          <!-- Cute Glossy Lens Reflection Dots -->
-          <circle cx="116" cy="69" r="4" fill="#FFFFFF" opacity="0.92"/>
-          <circle cx="127" cy="80" r="1.8" fill="#BAE6FD" opacity="0.7"/>
-        </svg>
-      `;
-    }
-
-    /**
-     * Local date helpers (YYYY-MM-DD)
-     */
-    function dateToISO(d) {
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-
-    function addDaysISO(isoDate, deltaDays) {
-      const parts = String(isoDate).split('-').map(Number);
-      const dt = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
-      dt.setDate(dt.getDate() + deltaDays);
-      return dateToISO(dt);
-    }
-
-    function compareISO(a, b) {
-      if (a === b) return 0;
-      return a < b ? -1 : 1;
-    }
-
-    function rangesOverlap(startA, endA, startB, endB) {
-      return compareISO(startA, endB) <= 0 && compareISO(endA, startB) >= 0;
-    }
-
-    function calculateRentalDays(startISO, endISO) {
-      if (!startISO || !endISO) return 1;
-      const [sy, sm, sd] = startISO.split('-').map(Number);
-      const [ey, em, ed] = endISO.split('-').map(Number);
-      const utcStart = Date.UTC(sy, (sm || 1) - 1, sd || 1);
-      const utcEnd = Date.UTC(ey, (em || 1) - 1, ed || 1);
-      const diffDays = Math.round((utcEnd - utcStart) / 86400000);
-      return diffDays >= 0 ? diffDays + 1 : 1;
-    }
-
-    function formatThaiDateShort(isoDate) {
-      if (!isoDate) return '-';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const thaiMonths = [
-        'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
-        'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.',
-      ];
-      return `${d} ${thaiMonths[(m || 1) - 1]} ${y + 543}`;
-    }
-
-    function formatThaiMonthYear(year, monthIndex) {
-      const thaiMonths = [
-        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
-      ];
-      return `${thaiMonths[monthIndex]} ${year + 543}`;
-    }
-
-    function formatTimeNow() {
-      const d = new Date();
-      return [d.getHours(), d.getMinutes(), d.getSeconds()]
-        .map((n) => String(n).padStart(2, '0'))
-        .join(':');
-    }
-
-    /**
-     * All 16 camera models & colors from บ้านกล้องเช่าเมืองเลย
-     */
-    const INITIAL_CAMERAS = [
-      {
-        id: 'canon-ixus-300hs',
-        name: 'Canon IXUS 300HS / IXY 30s',
-        subtitle: 'สีเงิน · 10.0 MP · แฟลชแรงถ่ายสวย',
-        category: 'compact',
-        pricePerDay: 200,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#CFD4DC',
-          pillColor: 'rgba(46, 35, 32, 0.14)',
-          textColor: '#2E2320',
-          ringOuter: '#ECEFF4',
-          ringInner: '#AEB5C0',
-        },
-      },
-      {
-        id: 'canon-ixy-930-is-gold',
-        name: 'Canon IXY 930 IS (สีทอง)',
-        subtitle: 'สีทอง · 12.1 MP · ซูม 4x · จอ 2.7 นิ้ว',
-        category: 'compact',
-        pricePerDay: 180,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#DFC39D',
-          pillColor: 'rgba(92, 64, 34, 0.16)',
-          textColor: '#4A3319',
-          ringOuter: '#F4E6D2',
-          ringInner: '#C4A57B',
-        },
-      },
-      {
-        id: 'canon-ixy-930-is-pink',
-        name: 'Canon IXY 930 IS (สีชมพู)',
-        subtitle: 'สีชมพู · 12.1 MP · ซูม 4x · จอ 2.7 นิ้ว',
-        category: 'compact',
-        pricePerDay: 180,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#EE9BB7',
-          pillColor: 'rgba(255, 255, 255, 0.28)',
-          textColor: '#FFFFFF',
-          ringOuter: '#F9DCE6',
-          ringInner: '#D97E9E',
-        },
-      },
-      {
-        id: 'canon-ixy-80-is-cream',
-        name: 'Canon IXY 80 IS (สีครีม)',
-        subtitle: 'สีครีม · 8.0 MP · โทนฟิล์มละมุน',
-        category: 'compact',
-        pricePerDay: 150,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#EFE4D2',
-          pillColor: 'rgba(92, 74, 54, 0.14)',
-          textColor: '#4E3E2C',
-          ringOuter: '#FAF4EB',
-          ringInner: '#CFC0A8',
-        },
-      },
-      {
-        id: 'canon-ixy-80-is-gold',
-        name: 'Canon IXY 80 IS (สีทอง)',
-        subtitle: 'สีทอง · 8.0 MP · ขนาดกะทัดรัด',
-        category: 'compact',
-        pricePerDay: 150,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#D8B78E',
-          pillColor: 'rgba(84, 58, 28, 0.16)',
-          textColor: '#4A3319',
-          ringOuter: '#F1DFC7',
-          ringInner: '#BA976B',
-        },
-      },
-      {
-        id: 'canon-ixy-600f',
-        name: 'Canon IXY 600F',
-        subtitle: 'สีม่วง · รุ่น พส. จีน · 16.1 MP · ซูม 5x',
-        category: 'compact',
-        pricePerDay: 150,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: 'รุ่นฮิต พส. จีน สีม่วงหายาก',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#9C44B8',
-          pillColor: 'rgba(255, 255, 255, 0.22)',
-          textColor: '#FFFFFF',
-          ringOuter: '#D8AEE6',
-          ringInner: '#7D3096',
-        },
-      },
-      {
-        id: 'canon-ixus-600f',
-        name: 'Canon IXUS 600F',
-        subtitle: 'สีชมพู · รุ่น พส. จีน · 16.0 MP · ซูม 8x',
-        category: 'compact',
-        pricePerDay: 150,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: 'รุ่นฮิต พส. จีน สีชมพูสดใส',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#D92B8A',
-          pillColor: 'rgba(255, 255, 255, 0.22)',
-          textColor: '#FFFFFF',
-          ringOuter: '#F4A6D0',
-          ringInner: '#B01E6E',
-        },
-      },
-      {
-        id: 'canon-ixy-31s',
-        name: 'Canon IXY 31S / IXUS 313 HS',
-        subtitle: 'สีชมพู · รุ่นที่โยชิใช้ · จอสัมผัส 12.1 MP',
-        category: 'compact',
-        pricePerDay: 180,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: 'รุ่นที่โยชิใช้ หน้าจอสัมผัสใช้งานง่าย',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#E595AD',
-          pillColor: 'rgba(255, 255, 255, 0.25)',
-          textColor: '#FFFFFF',
-          ringOuter: '#F6D5DF',
-          ringInner: '#C9758E',
-        },
-      },
-      {
-        id: 'canon-powershot-a810',
-        name: 'Canon PowerShot A810',
-        subtitle: 'สีเงิน · 16.0 MP · ซูม 5x · แบตอึด',
-        category: 'compact',
-        pricePerDay: 150,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#D5D9E0',
-          pillColor: 'rgba(46, 35, 32, 0.14)',
-          textColor: '#2E2320',
-          ringOuter: '#F1F3F6',
-          ringInner: '#AEB4BF',
-        },
-      },
-      {
-        id: 'canon-ixus-105',
-        name: 'Canon IXUS 105',
-        subtitle: 'สีชมพู · 12.1 MP · ซูม 4x · น้ำหนักเบา',
-        category: 'compact',
-        pricePerDay: 150,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#F09BB6',
-          pillColor: 'rgba(255, 255, 255, 0.26)',
-          textColor: '#FFFFFF',
-          ringOuter: '#FADCE5',
-          ringInner: '#D47B97',
-        },
-      },
-      {
-        id: 'canon-ixy-920is',
-        name: 'Canon IXY 920 IS',
-        subtitle: 'สีทอง · 10.0 MP · ซูม 4x · จอ 2.7 นิ้ว',
-        category: 'compact',
-        pricePerDay: 170,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#D7BC96',
-          pillColor: 'rgba(84, 58, 28, 0.16)',
-          textColor: '#4A3319',
-          ringOuter: '#EFE0CA',
-          ringInner: '#B89B72',
-        },
-      },
-      {
-        id: 'canon-ixy-10s',
-        name: 'Canon IXY 10S',
-        subtitle: 'สีน้ำเงิน · 14.1 MP · ซูม 5x · จอ 3.0 นิ้ว',
-        category: 'compact',
-        pricePerDay: 180,
-        status: 'available',
-        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
-        noteText: '',
-        vector: {
-          kind: 'compact',
-          bodyColor: '#255B9E',
-          pillColor: 'rgba(255, 255, 255, 0.22)',
-          textColor: '#FFFFFF',
-          ringOuter: '#D8E3F2',
-          ringInner: '#1B4378',
-        },
-      },
-      {
-        id: 'nikon-d600',
-        name: 'Nikon D600 + เลนส์ 50 f1.8G',
-        subtitle: 'สีดำ DSLR · Full-Frame ละลายหลังสวย',
-        category: 'mirrorless-dslr',
-        pricePerDay: 450,
-        status: 'available',
-        accessories: ['กระเป๋า', 'บอดี้ D600', 'เลนส์ 50 f1.8G', 'แบต', 'เมม', 'ที่ชาร์จ'],
-        noteText: 'เหมาะกับถ่ายพอร์ตเทรต รับปริญญา ละลายหลังนุ่ม',
-        vector: {
-          kind: 'dslr',
-          brandText: 'NIKON',
-          modelTag: 'D600',
-          goldRing: true,
-          extraLens: false,
-        },
-      },
-      {
-        id: 'nikon-d610',
-        name: 'Nikon D610 + เลนส์ Sigma 50mm f/1.4 Art',
-        subtitle: 'สีดำ DSLR · ชุดเลนส์โปร Sigma Art คมกริบ',
-        category: 'mirrorless-dslr',
-        pricePerDay: 490,
-        status: 'available',
-        accessories: ['กระเป๋า', 'บอดี้ D610', 'เลนส์ Sigma 50 Art', 'แบต', 'เมม', 'ที่ชาร์จ'],
-        noteText: 'ชุดเลนส์โปร Sigma 50mm f/1.4 Art ไฟล์ใสคมชัด',
-        vector: {
-          kind: 'dslr',
-          brandText: 'NIKON',
-          modelTag: 'D610',
-          goldRing: false,
-          extraLens: true,
-        },
-      },
-      {
-        id: 'panasonic-lumix-g95',
-        name: 'Panasonic Lumix G95',
-        subtitle: 'สีดำ Mirrorless · ภาพนิ่ง & วิดีโอคล่องตัว',
-        category: 'mirrorless-dslr',
-        pricePerDay: 250,
-        status: 'available',
-        accessories: ['กระเป๋า', 'บอดี้ G95', 'เลนส์ชุด', 'แบต', 'เมม', 'ที่ชาร์จ'],
-        noteText: 'Mirrorless จับถนัดมือ ถ่ายภาพนิ่งและวิดีโอสวย',
-        vector: {
-          kind: 'dslr',
-          brandText: 'LUMIX',
-          modelTag: 'G95',
-          accent: '#9CA3AF',
-          goldRing: false,
-          extraLens: false,
-        },
-      },
-      {
-        id: 'canon-eos-m10',
-        name: 'Canon EOS M10 + เลนส์ EF-M 15-45mm',
-        subtitle: 'สีขาว-มิ้นต์ Mirrorless · พกง่าย สายคาเฟ่',
-        category: 'mirrorless-dslr',
-        pricePerDay: 200,
-        status: 'available',
-        accessories: ['กระเป๋า', 'บอดี้ EOS M10', 'เลนส์ 15-45mm', 'แบต', 'เมม', 'ที่ชาร์จ'],
-        noteText: 'สีขาว-มิ้นต์สุดน่ารัก จอพับเซลฟี่ได้ มี Wi-Fi ในตัว',
-        vector: {
-          kind: 'mirrorless',
-          theme: 'white-mint',
-          brandText: 'CANON',
-        },
-      },
-    ];
-
-    function buildSeedBookings() {
-      const today = dateToISO(new Date());
-      return [
-        {
-          id: 'bk-seed-1',
-          cameraId: 'canon-ixy-31s',
-          cameraName: 'Canon IXY 31S / IXUS 313 HS',
-          startDate: today,
-          endDate: addDaysISO(today, 1),
-          days: 2,
-          pricePerDay: 180,
-          totalPrice: 360,
-          customerName: 'คุณมายด์',
-          customerContact: '089-412-8890 (@mind_loei)',
-          note: 'รับกล้องตัวเมืองเลย ช่วงเช้า',
-          status: 'confirmed',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: 'bk-seed-2',
-          cameraId: 'canon-ixus-300hs',
-          cameraName: 'Canon IXUS 300HS / IXY 30s',
-          startDate: addDaysISO(today, 2),
-          endDate: addDaysISO(today, 3),
-          days: 2,
-          pricePerDay: 200,
-          totalPrice: 400,
-          customerName: 'คุณกิ๊ฟ',
-          customerContact: '092-774-1120 (@gift_trip)',
-          note: 'ทริปเชียงคาน',
-          status: 'confirmed',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: 'bk-seed-3',
-          cameraId: 'nikon-d610',
-          cameraName: 'Nikon D610 + เลนส์ Sigma 50mm f/1.4 Art',
-          startDate: addDaysISO(today, 1),
-          endDate: addDaysISO(today, 2),
-          days: 2,
-          pricePerDay: 490,
-          totalPrice: 980,
-          customerName: 'คุณนนท์',
-          customerContact: '086-991-4502 (@non_photo)',
-          note: 'ถ่ายนอกรอบรับปริญญา',
-          status: 'pending',
-          createdAt: new Date().toISOString(),
-        },
-      ];
-    }
-
-    const ADMIN_PIN = '1234';
-    const STORAGE_KEY = 'loei_camera_rental_vector_v3';
-    const FB_CONFIG_STORAGE_KEY = 'loei_camera_rental_rtdb_config_v1';
-    const CHANNEL_NAME = 'loei_camera_rental_vector_channel_v3';
-    const broadcastChannel =
-      typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
-
-    // Optional pre-configured Firebase Realtime Database config (can also be set via UI modal)
-    const DEFAULT_FIREBASE_CONFIG = null;
-
-    let rtdbInstance = null;
-    let rtdbRootRef = null;
-    let rtdbActivePath = 'cameraloei_store_v1';
-    let isRemoteSyncApplying = false;
-
-    const nowObj = new Date();
-    const todayISO = dateToISO(nowObj);
-
-    const state = {
-      cameras: JSON.parse(JSON.stringify(INITIAL_CAMERAS)),
-      bookings: buildSeedBookings(),
-      filterStartDate: todayISO,
-      filterEndDate: addDaysISO(todayISO, 1),
-      selectedCameraIdForHighlight: INITIAL_CAMERAS[0].id,
-      category: 'all',
-      searchQuery: '',
-      calendarYear: nowObj.getFullYear(),
-      calendarMonth: nowObj.getMonth(),
-      calendarCameraFilter: 'all',
-      selectedCalendarDate: todayISO,
-      adminUnlocked: false,
-      rtdbConnected: false,
-      lastUpdatedStr: formatTimeNow(),
-    };
-
-    function showToast(message) {
-      const el = document.getElementById('toastBanner');
-      el.textContent = message;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 3200);
-    }
-
-    function updateSyncClock() {
-      state.lastUpdatedStr = formatTimeNow();
-      const el = document.getElementById('lastSyncTimeText');
-      if (el) el.textContent = state.lastUpdatedStr;
-    }
-
-    function renderSyncBadge() {
-      const pill = document.getElementById('syncStatusPill');
-      const dot = document.getElementById('syncStatusDot');
-      const label = document.getElementById('syncStatusLabel');
-      const timeEl = document.getElementById('lastSyncTimeText');
-      if (timeEl) timeEl.textContent = state.lastUpdatedStr;
-      if (!pill || !dot || !label) return;
-
-      if (state.rtdbConnected) {
-        pill.className =
-          'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mintBadgeBg border border-emerald-300 text-mintBadgeText text-[11px] sm:text-xs font-display font-medium';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
-        label.textContent = 'FIREBASE RTDB LIVE';
-      } else {
-        pill.className =
-          'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF4E4] border border-[#E7D7B2] text-[#7C5B18] text-[11px] sm:text-xs font-display font-medium';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-        label.textContent = 'LOCAL + TAB SYNC';
-      }
-    }
-
-    function parseFirebaseConfigInput(rawText) {
-      if (!rawText || !rawText.trim()) return null;
-      const trimmed = rawText.trim();
-      try {
-        return JSON.parse(trimmed);
-      } catch (_) {
-        // Support JS object literal pasted from Firebase Console
-        const normalized = trimmed
-          .replace(/^\s*(const|let|var)\s+firebaseConfig\s*=\s*/i, '')
-          .replace(/;\s*$/, '')
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"')
-          .replace(/,\s*([}\]])/g, '$1');
-        return JSON.parse(normalized);
-      }
-    }
-
-    function getSavedFirebaseSettings() {
-      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
-        return {
-          config: DEFAULT_FIREBASE_CONFIG,
-          path: 'cameraloei_store_v1',
-        };
-      }
-      try {
-        const raw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.config && parsed.config.apiKey) {
-          return {
-            config: parsed.config,
-            path: (parsed.path || 'cameraloei_store_v1').trim() || 'cameraloei_store_v1',
-          };
-        }
-      } catch (err) {
-        console.warn('Failed to read saved Firebase settings:', err);
-      }
-      return null;
-    }
-
-    function detachRealtimeListeners() {
-      if (rtdbRootRef) {
-        try {
-          rtdbRootRef.off();
-        } catch (err) {
-          console.warn('Failed to detach RTDB listener:', err);
-        }
-      }
-      rtdbRootRef = null;
-      rtdbInstance = null;
-      state.rtdbConnected = false;
-      renderSyncBadge();
-    }
-
-    function connectFirebaseRealtimeDatabase(config, dbPath = 'cameraloei_store_v1') {
-      if (typeof firebase === 'undefined' || !firebase.database) {
-        showToast('ไม่พบไลบรารี Firebase Realtime Database');
-        return false;
+      // -----------------------------------------------------------------------
+      // 7. Availability & Filtering Logic
+      // -----------------------------------------------------------------------
+      function getCameraBookings(cameraId) {
+        return state.bookings.filter((b) => b.cameraId === cameraId);
       }
 
-      try {
-        detachRealtimeListeners();
-        rtdbActivePath = (dbPath || 'cameraloei_store_v1').replace(/^\/+|\/+$/g, '') || 'cameraloei_store_v1';
-
-        const appName = `cameraloei_app_${config.projectId || 'default'}`;
-        const existingApp = firebase.apps.find((a) => a.name === appName);
-        const app = existingApp || firebase.initializeApp(config, appName);
-
-        rtdbInstance = config.databaseURL ? app.database(config.databaseURL) : app.database();
-        rtdbRootRef = rtdbInstance.ref(rtdbActivePath);
-        state.rtdbConnected = true;
-        renderSyncBadge();
-
-        // Listen for live changes using onValue
-        rtdbRootRef.on(
-          'value',
-          (snapshot) => {
-            const val = snapshot.val();
-            if (!val) {
-              // Seed initial data into empty Realtime Database node
-              isRemoteSyncApplying = true;
-              rtdbRootRef
-                .set({
-                  cameras: state.cameras,
-                  bookings: state.bookings,
-                  updatedAtStr: formatTimeNow(),
-                })
-                .catch((err) => console.warn('Initial RTDB seed error:', err))
-                .finally(() => {
-                  isRemoteSyncApplying = false;
-                });
-              return;
-            }
-
-            const remoteCameras = Array.isArray(val.cameras)
-              ? val.cameras
-              : val.cameras && typeof val.cameras === 'object'
-              ? Object.values(val.cameras)
-              : null;
-
-            const remoteBookings = Array.isArray(val.bookings)
-              ? val.bookings
-              : val.bookings && typeof val.bookings === 'object'
-              ? Object.values(val.bookings)
-              : [];
-
-            isRemoteSyncApplying = true;
-            try {
-              applyIncomingPayload({
-                cameras: remoteCameras && remoteCameras.length > 0 ? remoteCameras : state.cameras,
-                bookings: remoteBookings,
-                updatedAtStr: val.updatedAtStr || formatTimeNow(),
-              });
-            } finally {
-              isRemoteSyncApplying = false;
-            }
-          },
-          (error) => {
-            console.error('Firebase onValue error:', error);
-            state.rtdbConnected = false;
-            renderSyncBadge();
-            showToast('การเชื่อมต่อ Realtime Database ขัดข้อง โปรดตรวจสอบ Rules / Config');
-          }
+      function isCameraAvailableForRange(cameraId, startIso, endIso) {
+        const s = startIso || todayIso;
+        const e = endIso && endIso >= s ? endIso : s;
+        return !state.bookings.some(
+          (b) => b.cameraId === cameraId && rangesOverlap(s, e, b.startDate, b.endDate)
         );
-
-        return true;
-      } catch (err) {
-        console.error('Firebase initialization failed:', err);
-        state.rtdbConnected = false;
-        renderSyncBadge();
-        showToast('เชื่อมต่อ Firebase Realtime Database ไม่สำเร็จ');
-        return false;
-      }
-    }
-
-    function saveSnapshot(broadcast = true, mutationMeta = null) {
-      updateSyncClock();
-      const payload = {
-        cameras: state.cameras,
-        bookings: state.bookings,
-        updatedAtStr: state.lastUpdatedStr,
-      };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (err) {
-        console.warn('Could not persist to localStorage:', err);
-      }
-      if (broadcast && broadcastChannel) {
-        try {
-          broadcastChannel.postMessage({ type: 'STATE_UPDATED', payload });
-        } catch (err) {
-          console.warn('BroadcastChannel post failed:', err);
-        }
       }
 
-      // Sync with Firebase Realtime Database (set / update / remove)
-      if (!isRemoteSyncApplying && rtdbRootRef) {
-        try {
-          if (mutationMeta && mutationMeta.type === 'BOOKING_DELETE' && mutationMeta.bookingId) {
-            rtdbRootRef.child(`bookings/${mutationMeta.bookingId}`).remove().catch(() => {});
-            rtdbRootRef
-              .update({
-                bookings: state.bookings,
-                updatedAtStr: state.lastUpdatedStr,
-              })
-              .catch((err) => console.warn('RTDB remove sync error:', err));
-          } else if (mutationMeta && mutationMeta.type === 'CAMERA_STATUS' && mutationMeta.cameraId) {
-            const camIdx = state.cameras.findIndex((c) => c.id === mutationMeta.cameraId);
-            if (camIdx >= 0) {
-              rtdbRootRef
-                .child(`cameras/${camIdx}`)
-                .update({ status: state.cameras[camIdx].status })
-                .catch(() => {});
-            }
-            rtdbRootRef
-              .update({
-                updatedAtStr: state.lastUpdatedStr,
-              })
-              .catch((err) => console.warn('RTDB camera update error:', err));
-          } else {
-            rtdbRootRef
-              .set(payload)
-              .catch((err) => console.warn('RTDB set sync error:', err));
+      function getFilteredCameras() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const s = state.startDate || todayIso;
+        const e = state.endDate && state.endDate >= s ? state.endDate : s;
+
+        return CAMERAS.filter((cam) => {
+          if (state.category !== "ALL" && cam.category !== state.category) {
+            return false;
           }
-        } catch (err) {
-          console.warn('RTDB write failed:', err);
-        }
-      }
-    }
-
-    function applyIncomingPayload(payload) {
-      if (!payload || !Array.isArray(payload.cameras) || !Array.isArray(payload.bookings)) return;
-      state.cameras = payload.cameras;
-      state.bookings = payload.bookings;
-      if (payload.updatedAtStr) {
-        state.lastUpdatedStr = payload.updatedAtStr;
-      } else {
-        updateSyncClock();
-      }
-      renderAll();
-    }
-
-    function loadLocalSnapshot() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.cameras) && Array.isArray(parsed.bookings)) {
-          state.cameras = parsed.cameras;
-          state.bookings = parsed.bookings;
-          if (parsed.updatedAtStr) state.lastUpdatedStr = parsed.updatedAtStr;
-        }
-      } catch (err) {
-        console.warn('Failed to parse local snapshot:', err);
-      }
-    }
-
-    if (broadcastChannel) {
-      broadcastChannel.onmessage = (event) => {
-        if (event.data && event.data.type === 'STATE_UPDATED') {
-          applyIncomingPayload(event.data.payload);
-          showToast('ซิงก์คิวจองและสถานะกล้องเรียลไทม์จากอีกแท็บแล้ว');
-        }
-      };
-    }
-
-    window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY && event.newValue) {
-        try {
-          const parsed = JSON.parse(event.newValue);
-          applyIncomingPayload(parsed);
-          showToast('ซิงก์ข้อมูลเรียลไทม์สำเร็จ');
-        } catch (err) {
-          console.warn('Storage event parse error:', err);
-        }
-      }
-    });
-
-    /**
-     * Queue count & availability helpers
-     */
-    function getCameraQueueCount(cameraId) {
-      return state.bookings.filter(
-        (bk) => bk.cameraId === cameraId && bk.status !== 'cancelled'
-      ).length;
-    }
-
-    function getCameraAvailabilityForRange(camera, startISO, endISO) {
-      if (camera.status === 'maintenance') {
-        return {
-          available: false,
-          code: 'maintenance',
-          label: 'เช็กสภาพกล้อง',
-          detail: 'อยู่ระหว่างตรวจเช็กความพร้อม',
-          pillClass: 'bg-amber-100 text-amber-800 border-amber-200',
-          dotClass: 'bg-amber-500',
-        };
-      }
-
-      if (camera.status === 'unavailable') {
-        return {
-          available: false,
-          code: 'unavailable',
-          label: 'ไม่ว่างชั่วคราว',
-          detail: 'ปิดรับจองชั่วคราว',
-          pillClass: 'bg-rose-100 text-rose-800 border-rose-200',
-          dotClass: 'bg-rose-500',
-        };
-      }
-
-      const overlapping = state.bookings.filter((bk) => {
-        if (bk.status === 'cancelled') return false;
-        if (bk.cameraId !== camera.id) return false;
-        return rangesOverlap(startISO, endISO, bk.startDate, bk.endDate);
-      });
-
-      if (overlapping.length > 0) {
-        const first = overlapping[0];
-        const statusWord = first.status === 'confirmed' ? 'จองแล้ว' : 'รอยืนยันคิว';
-        return {
-          available: false,
-          code: 'booked',
-          label: `ไม่ว่าง (${statusWord})`,
-          detail: `ติดคิว ${formatThaiDateShort(first.startDate)} – ${formatThaiDateShort(first.endDate)}`,
-          pillClass: 'bg-rose-100 text-rose-800 border-rose-200',
-          dotClass: 'bg-rose-500',
-        };
-      }
-
-      return {
-        available: true,
-        code: 'available',
-        label: 'ว่างพร้อมจอง',
-        detail: `ว่างช่วง ${formatThaiDateShort(startISO)} – ${formatThaiDateShort(endISO)}`,
-        pillClass: 'bg-mintBadgeBg text-mintBadgeText border-emerald-200',
-        dotClass: 'bg-emerald-500',
-      };
-    }
-
-    function getCalendarDaySummary(dateStr) {
-      const filterId = state.calendarCameraFilter;
-      const targetCameras =
-        filterId === 'all'
-          ? state.cameras
-          : state.cameras.filter((c) => c.id === filterId);
-
-      const inspected = targetCameras.map((cam) => {
-        const st = getCameraAvailabilityForRange(cam, dateStr, dateStr);
-        return {
-          camera: cam,
-          label: cam.name,
-          dayStatus: st,
-        };
-      });
-
-      const availableCount = inspected.filter((x) => x.dayStatus.available).length;
-      const totalCount = inspected.length;
-
-      let stateCode = 'available';
-      let badgeText = 'ว่าง';
-      let badgeClass = 'bg-mintBadgeBg text-mintBadgeText border-emerald-200';
-      let cellClass = 'bg-emerald-50/80 border-emerald-200 hover:border-emerald-400 text-emerald-950';
-      let dotClass = 'bg-emerald-500';
-
-      if (totalCount === 0 || availableCount === 0) {
-        stateCode = 'unavailable';
-        badgeText = 'ไม่ว่าง';
-        badgeClass = 'bg-rose-50 text-rose-800 border-rose-200';
-        cellClass = 'bg-rose-50/85 border-rose-200 hover:border-rose-400 text-rose-950';
-        dotClass = 'bg-rose-500';
-      } else if (availableCount < totalCount) {
-        stateCode = 'partial';
-        badgeText = 'จองบางส่วน';
-        badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
-        cellClass = 'bg-amber-50/85 border-amber-200 hover:border-amber-400 text-amber-950';
-        dotClass = 'bg-amber-500';
-      }
-
-      return {
-        dateStr,
-        stateCode,
-        badgeText,
-        badgeClass,
-        cellClass,
-        dotClass,
-        availableCount,
-        totalCount,
-        inspected,
-      };
-    }
-
-    /**
-     * Render Top Filter Summary & Counters
-     */
-    function renderTopStats() {
-      const startEl = document.getElementById('filterStartDate');
-      const endEl = document.getElementById('filterEndDate');
-      startEl.value = state.filterStartDate;
-      endEl.value = state.filterEndDate;
-
-      if (compareISO(state.filterEndDate, state.filterStartDate) < 0) {
-        state.filterEndDate = state.filterStartDate;
-        endEl.value = state.filterEndDate;
-      }
-
-      const days = calculateRentalDays(state.filterStartDate, state.filterEndDate);
-      document.getElementById('statSelectedDays').textContent = String(days);
-
-      let availCount = 0;
-      state.cameras.forEach((cam) => {
-        if (getCameraAvailabilityForRange(cam, state.filterStartDate, state.filterEndDate).available) {
-          availCount++;
-        }
-      });
-
-      document.getElementById('statAvailableNow').textContent = String(availCount);
-      document.getElementById('statTotalModels').textContent = String(state.cameras.length);
-      renderSyncBadge();
-    }
-
-    /**
-     * Render All 16 Camera Cards matching the exact reference screenshot aesthetic
-     */
-    function renderCamerasGrid() {
-      const grid = document.getElementById('camerasGrid');
-      const q = state.searchQuery.trim().toLowerCase();
-      const selectedDays = calculateRentalDays(state.filterStartDate, state.filterEndDate);
-
-      const filtered = state.cameras.filter((cam) => {
-        const avail = getCameraAvailabilityForRange(
-          cam,
-          state.filterStartDate,
-          state.filterEndDate
-        );
-        if (state.category === 'compact' && cam.category !== 'compact') return false;
-        if (state.category === 'mirrorless-dslr' && cam.category !== 'mirrorless-dslr') {
-          return false;
-        }
-        if (state.category === 'available-only' && !avail.available) return false;
-
-        if (q) {
-          const hay = `${cam.name} ${cam.subtitle} ${cam.pricePerDay} ${cam.noteText}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full cute-card rounded-3xl p-10 text-center space-y-2">
-            <div class="font-display font-bold text-base text-espresso">ไม่พบรุ่นกล้องที่ตรงกับคำค้นหา</div>
-            <p class="text-xs sm:text-sm text-mocha">ลองเปลี่ยนคำค้นหา หมวดหมู่ หรือช่วงวันที่เช่าดูอีกครั้ง</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered
-        .map((cam) => {
-          const avail = getCameraAvailabilityForRange(
-            cam,
-            state.filterStartDate,
-            state.filterEndDate
-          );
-          const queueCount = getCameraQueueCount(cam.id);
-          const isSelectedCard = state.selectedCameraIdForHighlight === cam.id;
-          const tier1 = cam.pricePerDay;
-          const tier3 = cam.pricePerDay * 3;
-          const tier5 = cam.pricePerDay * 5;
-          const rangeTotal = cam.pricePerDay * selectedDays;
-
-          const accessoriesHtml = cam.accessories
-            .map(
-              (acc) =>
-                `<span class="px-2.5 py-0.5 rounded-full bg-creamBg border border-cardBorder text-[11px] font-medium text-mocha">${acc}</span>`
-            )
-            .join('');
-
-          const noteBannerHtml = cam.noteText
-            ? `
-              <div class="rounded-xl bg-[#FFFDF2] border border-[#EFE3B4] px-3 py-1.5 text-[11px] font-medium text-[#7C5B18] flex items-center gap-1.5">
-                <span>✦</span>
-                <span>${cam.noteText}</span>
-              </div>
-            `
-            : '';
-
-          return `
-            <article class="cute-card ${isSelectedCard ? 'cute-card-selected' : ''} rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-3.5">
-              <div class="space-y-3">
-                <!-- Top Status Row: Left Green/Status Pill + Right Queue Counter Pill -->
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-display font-semibold ${avail.pillClass}">
-                    <span class="w-2 h-2 rounded-full ${avail.dotClass}"></span>
-                    <span>${avail.label}</span>
-                  </span>
-
-                  <span class="px-3 py-1 rounded-full bg-pillBeige text-mocha text-[11px] font-display font-semibold">
-                    คิวรอ: ${queueCount}
-                  </span>
-                </div>
-
-                <!-- Soft Pink-Beige Rounded Vector Stage -->
-                <div class="vector-stage rounded-2xl h-36 sm:h-40 w-full flex items-center justify-center p-3 overflow-hidden">
-                  ${buildCameraVectorSvg(cam, false)}
-                </div>
-
-                <!-- Camera Name & Subtitle -->
-                <div>
-                  <h3 class="font-display font-bold text-base sm:text-lg text-espresso leading-snug">
-                    ${cam.name}
-                  </h3>
-                  <p class="text-xs text-mocha mt-0.5">${cam.subtitle}</p>
-                </div>
-
-                <!-- 3-Column Pricing Pills matching reference screenshot -->
-                <div class="grid grid-cols-3 gap-2 text-center">
-                  <div class="rounded-2xl bg-creamBg border border-cardBorder py-2 px-1">
-                    <div class="text-[10px] font-display text-mocha">1 วัน</div>
-                    <div class="font-display font-bold text-sm text-espresso mt-0.5">${tier1.toLocaleString()}.-</div>
-                  </div>
-                  <div class="rounded-2xl bg-stagePink border border-stagePinkBorder py-2 px-1">
-                    <div class="text-[10px] font-display text-rosewood">3 วัน</div>
-                    <div class="font-display font-bold text-sm text-rosewood mt-0.5">${tier3.toLocaleString()}.-</div>
-                  </div>
-                  <div class="rounded-2xl bg-creamBg border border-cardBorder py-2 px-1">
-                    <div class="text-[10px] font-display text-mocha">5 วัน</div>
-                    <div class="font-display font-bold text-sm text-espresso mt-0.5">${tier5.toLocaleString()}.-</div>
-                  </div>
-                </div>
-
-                <!-- Equipment Included Pills -->
-                <div class="space-y-1.5 pt-0.5">
-                  <div class="text-[11px] font-display font-medium text-mocha">อุปกรณ์ที่จะได้รับ:</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${accessoriesHtml}
-                  </div>
-                </div>
-
-                ${noteBannerHtml}
-              </div>
-
-              <!-- Bottom Action Button & Selected Range Summary -->
-              <div class="space-y-2 pt-1">
-                <div class="flex items-center justify-between text-[11px] text-mocha px-1">
-                  <span>ช่วงวันที่เลือก (${selectedDays} วัน)</span>
-                  <span class="font-display font-bold text-espresso">รวม ${rangeTotal.toLocaleString()}.-</span>
-                </div>
-
-                <button
-                  type="button"
-                  data-book-camera="${cam.id}"
-                  class="btn-open-booking w-full py-2.5 px-4 rounded-2xl text-xs sm:text-sm font-display font-semibold transition cursor-pointer ${
-                    isSelectedCard
-                      ? 'btn-rosewood shadow-xs'
-                      : 'bg-white hover:bg-stagePink text-espresso border border-cardBorder hover:border-rosewood'
-                  }"
-                >
-                  ${
-                    isSelectedCard
-                      ? '✓ เลือกรุ่นนี้เพื่อจองคิว'
-                      : avail.available
-                      ? 'เลือกรุ่นนี้เพื่อจองคิว'
-                      : 'เช็กคิว / จองวันอื่น'
-                  }
-                </button>
-              </div>
-            </article>
-          `;
-        })
-        .join('');
-
-      grid.querySelectorAll('.btn-open-booking').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const camId = btn.getAttribute('data-book-camera');
-          state.selectedCameraIdForHighlight = camId;
-          renderCamerasGrid();
-          openBookingModal(camId, {
-            startDate: state.filterStartDate,
-            endDate: state.filterEndDate,
-          });
+          const available = isCameraAvailableForRange(cam.id, s, e);
+          if (state.onlyAvailable && !available) {
+            return false;
+          }
+          if (q) {
+            const haystack = `${cam.name} ${cam.colorName} ${cam.specs} ${cam.categoryLabel} ${cam.prices.d1}`.toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
         });
-      });
-    }
-
-    /**
-     * Render Monthly Availability Calendar + Day Detail Drawer
-     */
-    function renderCalendar() {
-      const filterSelect = document.getElementById('calendarCameraFilter');
-      const prevFilterVal = state.calendarCameraFilter;
-      filterSelect.innerHTML =
-        `<option value="all">กล้องทั้งหมดในร้าน (${state.cameras.length} รายการ)</option>` +
-        state.cameras
-          .map((c) => `<option value="${c.id}">${c.name} (${c.pricePerDay}.-/วัน)</option>`)
-          .join('');
-      if (prevFilterVal !== 'all' && state.cameras.some((c) => c.id === prevFilterVal)) {
-        filterSelect.value = prevFilterVal;
-      } else {
-        state.calendarCameraFilter = 'all';
-        filterSelect.value = 'all';
       }
 
-      document.getElementById('calendarMonthLabel').textContent = formatThaiMonthYear(
-        state.calendarYear,
-        state.calendarMonth
-      );
+      // -----------------------------------------------------------------------
+      // 8. Rendering Camera Cards, Filter Chips & Calendar
+      // -----------------------------------------------------------------------
+      function renderFilterSummary() {
+        const s = state.startDate || todayIso;
+        const e = state.endDate && state.endDate >= s ? state.endDate : s;
+        const days = countRentalDays(s, e);
 
-      const gridEl = document.getElementById('calendarDaysGrid');
-      const firstOfMonth = new Date(state.calendarYear, state.calendarMonth, 1);
-      const startWeekday = firstOfMonth.getDay();
-      const daysInMonth = new Date(state.calendarYear, state.calendarMonth + 1, 0).getDate();
+        const availableCount = CAMERAS.filter((cam) => isCameraAvailableForRange(cam.id, s, e)).length;
+        const countChip = document.getElementById("availableCountChip");
+        const daysChip = document.getElementById("selectedDaysChip");
 
-      const cells = [];
-      for (let i = 0; i < startWeekday; i++) {
-        cells.push(`<div class="h-16 sm:h-20 rounded-2xl bg-creamBg/60 border border-dashed border-cardBorder"></div>`);
+        if (countChip) countChip.textContent = `ว่างช่วงนี้: ${availableCount}/${CAMERAS.length} รุ่น`;
+        if (daysChip) daysChip.textContent = `ระยะเวลา: ${days} วัน`;
       }
 
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dt = new Date(state.calendarYear, state.calendarMonth, day);
-        const iso = dateToISO(dt);
-        const summary = getCalendarDaySummary(iso);
-        const isSelected = state.selectedCalendarDate === iso;
-        const isToday = iso === dateToISO(new Date());
+      function renderCameraGrid() {
+        const grid = document.getElementById("cameraGrid");
+        const resultLabel = document.getElementById("resultCountLabel");
+        if (!grid) return;
 
-        const selectedRing = isSelected ? 'ring-2 ring-rosewood border-rosewood shadow-xs' : '';
-        const countCaption =
-          state.calendarCameraFilter === 'all'
-            ? `ว่าง ${summary.availableCount}/${summary.totalCount}`
-            : summary.badgeText;
+        const s = state.startDate || todayIso;
+        const e = state.endDate && state.endDate >= s ? state.endDate : s;
+        const days = countRentalDays(s, e);
+        const list = getFilteredCameras();
 
-        cells.push(`
-          <button
-            type="button"
-            data-cal-date="${iso}"
-            class="cal-day-btn h-16 sm:h-20 rounded-2xl border p-1.5 sm:p-2 flex flex-col justify-between text-left transition cursor-pointer ${summary.cellClass} ${selectedRing}"
-          >
-            <div class="flex items-center justify-between gap-1 w-full">
-              <span class="font-display font-bold text-xs sm:text-sm ${
-                isToday ? 'px-1.5 py-0.5 rounded-full bg-rosewood text-white' : ''
-              }">${day}</span>
-              <span class="w-2 h-2 rounded-full shrink-0 ${summary.dotClass}"></span>
-            </div>
-            <div class="text-[10px] sm:text-[11px] font-display font-medium leading-tight truncate">
-              ${countCaption}
-            </div>
-          </button>
-        `);
-      }
+        if (resultLabel) {
+          resultLabel.textContent = `แสดง ${list.length} จาก ${CAMERAS.length} รุ่น`;
+        }
 
-      gridEl.innerHTML = cells.join('');
-
-      gridEl.querySelectorAll('.cal-day-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.selectedCalendarDate = btn.getAttribute('data-cal-date');
-          renderCalendar();
-        });
-      });
-
-      renderSelectedDayDrawer();
-    }
-
-    function renderSelectedDayDrawer() {
-      const dateStr = state.selectedCalendarDate || dateToISO(new Date());
-      const summary = getCalendarDaySummary(dateStr);
-
-      document.getElementById('selectedDayTitle').textContent = formatThaiDateShort(dateStr);
-
-      const badgeEl = document.getElementById('selectedDaySummaryBadge');
-      badgeEl.className = `px-3 py-1 rounded-full text-xs font-display font-semibold border ${summary.badgeClass}`;
-      badgeEl.textContent =
-        state.calendarCameraFilter === 'all'
-          ? `${summary.badgeText} (${summary.availableCount}/${summary.totalCount})`
-          : summary.badgeText;
-
-      const descEl = document.getElementById('selectedDayDescription');
-      if (state.calendarCameraFilter === 'all') {
-        descEl.textContent = `วันที่ ${formatThaiDateShort(dateStr)} มีกล้องว่างพร้อมเช่า ${summary.availableCount} จาก ${summary.totalCount} รายการ กดปุ่ม “จองวันนี้” เพื่อจองคิวได้ทันที`;
-      } else {
-        const onlyItem = summary.inspected[0];
-        descEl.textContent = onlyItem
-          ? `สถานะของ ${onlyItem.label} วันที่ ${formatThaiDateShort(dateStr)}: ${onlyItem.dayStatus.detail}`
-          : '';
-      }
-
-      const listEl = document.getElementById('selectedDateUnitsList');
-      listEl.innerHTML = summary.inspected
-        .map((item) => {
-          const isAvail = item.dayStatus.available;
-          return `
-            <div class="rounded-2xl bg-white border border-cardBorder p-2.5 flex items-center justify-between gap-2.5 text-xs">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-14 h-10 rounded-xl vector-stage p-1 flex items-center justify-center shrink-0">
-                  ${buildCameraVectorSvg(item.camera, true)}
-                </div>
-                <div class="min-w-0">
-                  <div class="font-display font-bold text-espresso truncate">${item.label}</div>
-                  <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-display font-semibold border ${item.dayStatus.pillClass}">
-                      ${item.dayStatus.label}
-                    </span>
-                    <span class="text-[11px] text-mocha">${item.camera.pricePerDay}.-/วัน</span>
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                data-quick-book-cam="${item.camera.id}"
-                data-quick-book-date="${dateStr}"
-                class="quick-book-cal-btn shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-display font-semibold transition cursor-pointer ${
-                  isAvail
-                    ? 'btn-rosewood'
-                    : 'bg-pillBeige text-espresso hover:bg-[#E5D7D1]'
-                }"
-              >
-                ${isAvail ? 'จองวันนี้' : 'ดูคิว'}
-              </button>
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <p style="margin:0 0 8px; font-weight:600;">ไม่พบรุ่นกล้องที่ตรงกับเงื่อนไขการค้นหา</p>
+              <button type="button" class="btn-pill" id="emptyResetBtn">ล้างตัวกรองทั้งหมด</button>
             </div>
           `;
-        })
-        .join('');
+          const emptyBtn = document.getElementById("emptyResetBtn");
+          if (emptyBtn) {
+            emptyBtn.addEventListener("click", resetAllFilters);
+          }
+          return;
+        }
 
-      listEl.querySelectorAll('.quick-book-cal-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const camId = btn.getAttribute('data-quick-book-cam');
-          const dStr = btn.getAttribute('data-quick-book-date');
-          state.selectedCameraIdForHighlight = camId;
-          renderCamerasGrid();
-          openBookingModal(camId, {
-            startDate: dStr,
-            endDate: dStr,
-          });
-        });
-      });
-    }
+        grid.innerHTML = list
+          .map((cam) => {
+            const camBookings = getCameraBookings(cam.id);
+            const available = isCameraAvailableForRange(cam.id, s, e);
+            const totalForRange = calculateRentalTotal(cam, days);
+            const statusClass = available ? "avail" : "busy";
+            const statusText = available ? "● ว่างพร้อมจอง" : "● ไม่ว่างช่วงนี้";
 
-    /**
-     * Render Live Public Queue (hiding customer phone & LINE for privacy)
-     */
-    function renderLiveQueue() {
-      const container = document.getElementById('liveQueueContainer');
-      const activeBookings = state.bookings.filter((b) => b.status !== 'cancelled');
-
-      if (activeBookings.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-full rounded-2xl bg-creamBg border border-cardBorder p-5 text-center text-xs sm:text-sm text-mocha">
-            ยังไม่มีคิวจองที่กำลังใช้งานในขณะนี้ กล้องทุกรุ่นพร้อมให้เช่า
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = activeBookings
-        .map((bk) => {
-          const isConfirmed = bk.status === 'confirmed';
-          const camObj = state.cameras.find((c) => c.id === bk.cameraId) || state.cameras[0];
-          return `
-            <div class="rounded-2xl bg-creamBg border border-cardBorder p-4 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-14 h-10 rounded-xl vector-stage p-1 flex items-center justify-center shrink-0">
-                    ${buildCameraVectorSvg(camObj, true)}
-                  </div>
-                  <span class="font-display font-bold text-sm text-espresso truncate">${bk.cameraName}</span>
-                </div>
-                <span class="text-[11px] font-display font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
-                  isConfirmed
-                    ? 'bg-mintBadgeBg text-mintBadgeText border border-emerald-200'
-                    : 'bg-amber-100 text-amber-900 border border-amber-200'
-                }">
-                  ${isConfirmed ? 'ยืนยันคิวแล้ว' : 'รอยืนยัน'}
-                </span>
-              </div>
-              <div class="text-xs text-mocha">
-                วันเช่า: <strong class="text-espresso">${formatThaiDateShort(bk.startDate)}</strong> – <strong class="text-espresso">${formatThaiDateShort(bk.endDate)}</strong> (${bk.days} วัน)
-              </div>
-              <div class="text-xs text-mocha flex items-center justify-between pt-1.5 border-t border-cardBorder">
-                <span>ผู้จอง: <strong class="text-espresso">${bk.customerName}</strong> • <span class="text-[11px] text-mocha">🔒 ซ่อนข้อมูลติดต่อ</span></span>
-                <span class="font-display font-bold text-rosewood">${Number(bk.totalPrice || 0).toLocaleString()}.-</span>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    /**
-     * Render PIN-Protected Admin / Owner Console (displays full customer contact & controls)
-     */
-    function renderAdminConsole() {
-      const section = document.getElementById('adminConsoleSection');
-      const entryBtn = document.getElementById('btnAdminEntry');
-
-      section.classList.toggle('hidden', !state.adminUnlocked);
-      entryBtn.textContent = state.adminUnlocked ? '🔓 หลังบ้าน (ปลดล็อกแล้ว)' : '🔒 หลังบ้านร้าน';
-
-      if (!state.adminUnlocked) return;
-
-      const bookingsBox = document.getElementById('adminBookingsContainer');
-      if (state.bookings.length === 0) {
-        bookingsBox.innerHTML = `<div class="text-xs text-mocha">ยังไม่มีรายการจอง</div>`;
-      } else {
-        bookingsBox.innerHTML = state.bookings
-          .map((bk) => {
-            const camObj = state.cameras.find((c) => c.id === bk.cameraId) || state.cameras[0];
-            const badgeText =
-              bk.status === 'confirmed'
-                ? 'ยืนยันแล้ว'
-                : bk.status === 'cancelled'
-                ? 'ยกเลิกแล้ว'
-                : 'รอยืนยัน';
-            const badgeStyle =
-              bk.status === 'confirmed'
-                ? 'bg-mintBadgeBg text-mintBadgeText'
-                : bk.status === 'cancelled'
-                ? 'bg-stone-200 text-stone-700'
-                : 'bg-amber-100 text-amber-900';
+            const accessoriesHtml = INCLUDED_ACCESSORIES.map(
+              (acc) => `<span class="acc-pill">${acc}</span>`
+            ).join("");
 
             return `
-              <div class="rounded-2xl bg-creamBg border border-cardBorder p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-14 h-10 rounded-xl vector-stage p-1 flex items-center justify-center shrink-0">
-                    ${buildCameraVectorSvg(camObj, true)}
+              <article class="camera-card" data-camera-id="${cam.id}">
+                <div>
+                  <div class="card-top-meta" style="margin-bottom:10px;">
+                    <span class="status-badge ${statusClass}">${statusText}</span>
+                    <span class="queue-badge">คิวรอ: ${camBookings.length}</span>
                   </div>
-                  <div class="space-y-0.5 min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-display font-bold text-sm text-espresso">${bk.cameraName}</span>
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-display font-semibold ${badgeStyle}">${badgeText}</span>
-                    </div>
-                    <div class="text-mocha">
-                      ผู้จอง: <strong class="text-espresso">${bk.customerName}</strong> • ติดต่อ: <strong class="text-rosewood">${bk.customerContact}</strong>
-                    </div>
-                    <div class="text-mocha">
-                      วันที่: <strong class="text-espresso">${bk.startDate} → ${bk.endDate}</strong> (${bk.days} วัน • ${Number(bk.totalPrice || 0).toLocaleString()}.-)
-                    </div>
-                    ${bk.note ? `<div class="text-mocha">จุดนัดรับ/หมายเหตุ: ${bk.note}</div>` : ''}
+
+                  <div class="art-frame" style="margin-bottom:12px;">
+                    ${renderCameraSvg(cam)}
+                  </div>
+
+                  <h3 class="cam-name">${cam.name}</h3>
+                  <p class="cam-specs">${cam.specs}</p>
+                </div>
+
+                <div class="price-tiers">
+                  <div class="tier-box">
+                    <span class="tier-days">1 วัน</span>
+                    <span class="tier-price">${cam.prices.d1}.-</span>
+                  </div>
+                  <div class="tier-box">
+                    <span class="tier-days">3 วัน</span>
+                    <span class="tier-price">${cam.prices.d3}.-</span>
+                  </div>
+                  <div class="tier-box">
+                    <span class="tier-days">5 วัน</span>
+                    <span class="tier-price">${cam.prices.d5}.-</span>
                   </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    data-bk-id="${bk.id}"
-                    data-bk-action="confirmed"
-                    class="admin-bk-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-semibold cursor-pointer"
-                  >
-                    ยืนยันคิว
-                  </button>
-                  <button
-                    type="button"
-                    data-bk-id="${bk.id}"
-                    data-bk-action="cancelled"
-                    class="admin-bk-btn px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-display font-semibold cursor-pointer"
-                  >
-                    ยกเลิกคิว
-                  </button>
-                  <button
-                    type="button"
-                    data-bk-id="${bk.id}"
-                    data-bk-action="delete"
-                    class="admin-bk-btn px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-display font-semibold cursor-pointer"
-                  >
-                    ลบ
-                  </button>
+
+                <div>
+                  <div class="acc-label">อุปกรณ์ที่จะได้รับ:</div>
+                  <div class="acc-list">${accessoriesHtml}</div>
+                </div>
+
+                <div class="calc-bar">
+                  <span>ช่วงวันที่เลือก (${days} วัน)</span>
+                  <span class="calc-total">รวม ${totalForRange}.-</span>
+                </div>
+
+                <button type="button" class="book-btn" data-book-camera="${cam.id}">
+                  เลือกรุ่นนี้เพื่อจองคิว
+                </button>
+              </article>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-book-camera]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openBookingModal(btn.getAttribute("data-book-camera"), s, e);
+          });
+        });
+      }
+
+      function getDayAvailability(isoDay, cameraId) {
+        if (cameraId && cameraId !== "ALL") {
+          const matched = state.bookings.filter(
+            (b) => b.cameraId === cameraId && b.startDate <= isoDay && isoDay <= b.endDate
+          );
+          if (matched.length > 0) {
+            return { stateClass: "busy", label: "ไม่ว่าง", matched };
+          }
+          return { stateClass: "avail", label: "ว่าง", matched: [] };
+        }
+
+        const totalCams = CAMERAS.length;
+        const bookedCamIds = new Set(
+          state.bookings
+            .filter((b) => b.startDate <= isoDay && isoDay <= b.endDate)
+            .map((b) => b.cameraId)
+        );
+        const bookedCount = bookedCamIds.size;
+        const freeCount = Math.max(0, totalCams - bookedCount);
+
+        if (freeCount === 0) {
+          return { stateClass: "busy", label: "ไม่ว่าง (0/16)", bookedCount, freeCount };
+        }
+        if (bookedCount > 0) {
+          return {
+            stateClass: "partial",
+            label: `ว่าง ${freeCount}/${totalCams}`,
+            bookedCount,
+            freeCount
+          };
+        }
+        return { stateClass: "avail", label: `ว่าง ${freeCount}/${totalCams}`, bookedCount, freeCount };
+      }
+
+      function renderCalendar() {
+        const labelEl = document.getElementById("calendarMonthLabel");
+        const gridEl = document.getElementById("calendarDaysGrid");
+        if (!labelEl || !gridEl) return;
+
+        const year = state.calendarYear;
+        const month = state.calendarMonth;
+        const thaiFullMonths = [
+          "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+          "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+        ];
+        labelEl.textContent = `${thaiFullMonths[month]} ${year + 543}`;
+
+        const firstDayOfMonth = new Date(year, month, 1);
+        const startWeekday = firstDayOfMonth.getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const cells = [];
+        for (let i = 0; i < startWeekday; i++) {
+          cells.push(`<div class="day-cell empty" aria-hidden="true"></div>`);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const info = getDayAvailability(iso, state.calendarCameraId);
+          const isToday = iso === todayIso;
+          const activeOutline =
+            state.selectedCalendarDay === iso ? "box-shadow: 0 0 0 2px var(--accent-brown);" : "";
+
+          cells.push(`
+            <button
+              type="button"
+              class="day-cell ${info.stateClass}"
+              data-cal-day="${iso}"
+              style="${activeOutline}"
+            >
+              <span class="day-num">
+                <span>${day}</span>
+                ${isToday ? '<span class="today-tag">วันนี้</span>' : ""}
+              </span>
+              <span class="day-status-text">${info.label}</span>
+            </button>
+          `);
+        }
+
+        gridEl.innerHTML = cells.join("");
+
+        gridEl.querySelectorAll("[data-cal-day]").forEach((cellBtn) => {
+          cellBtn.addEventListener("click", () => {
+            const iso = cellBtn.getAttribute("data-cal-day");
+            state.selectedCalendarDay = iso;
+            renderCalendar();
+            renderSelectedDayDrawer(iso);
+          });
+        });
+
+        if (state.selectedCalendarDay) {
+          renderSelectedDayDrawer(state.selectedCalendarDay);
+        }
+      }
+
+      function renderSelectedDayDrawer(isoDay) {
+        const drawer = document.getElementById("selectedDayDrawer");
+        if (!drawer) return;
+
+        const info = getDayAvailability(isoDay, state.calendarCameraId);
+        const camFilter = state.calendarCameraId;
+        const selectedCamObj = CAMERAS.find((c) => c.id === camFilter);
+
+        const bookingsOnDay = state.bookings.filter(
+          (b) =>
+            b.startDate <= isoDay &&
+            isoDay <= b.endDate &&
+            (camFilter === "ALL" || b.cameraId === camFilter)
+        );
+
+        const rowsHtml =
+          bookingsOnDay.length === 0
+            ? `<p style="margin:6px 0 10px; font-size:0.82rem; color:var(--ok-text);">ไม่มีคิวทับในวันนี้ สามารถจองได้เลยครับ</p>`
+            : bookingsOnDay
+                .map((b) => {
+                  const cam = CAMERAS.find((c) => c.id === b.cameraId);
+                  const stText = b.status === "confirmed" ? "ยืนยันแล้ว" : "รอตรวจสอบ";
+                  return `<div style="font-size:0.8rem; margin:4px 0;">• <strong>${cam ? cam.name : b.cameraId}</strong> (${formatThaiDate(b.startDate)} – ${formatThaiDate(b.endDate)}) — ${stText}</div>`;
+                })
+                .join("");
+
+        drawer.classList.add("open");
+        drawer.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <strong>วันที่ ${formatThaiDate(isoDay)}</strong>
+              <span class="status-badge ${info.stateClass}" style="margin-left:8px;">${info.label}</span>
+              <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">
+                ${selectedCamObj ? `รุ่นที่เลือก: ${selectedCamObj.name}` : "มุมมอง: กล้องทั้งหมด 16 รุ่น"}
+              </div>
+            </div>
+            <button type="button" class="btn-pill primary" id="quickBookSelectedDayBtn">
+              จองวันที่ ${formatThaiDate(isoDay)}
+            </button>
+          </div>
+          ${rowsHtml}
+        `;
+
+        const quickBtn = document.getElementById("quickBookSelectedDayBtn");
+        if (quickBtn) {
+          quickBtn.addEventListener("click", () => {
+            const targetCamId = selectedCamObj ? selectedCamObj.id : CAMERAS[0].id;
+            openBookingModal(targetCamId, isoDay, addDaysIso(isoDay, 1));
+          });
+        }
+      }
+
+      function renderAll() {
+        renderFilterSummary();
+        renderCameraGrid();
+        renderCalendar();
+        if (state.adminUnlocked) {
+          renderAdminQueue();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. Booking Modal, Admin Console & Firebase Modal Controllers
+      // -----------------------------------------------------------------------
+      function populateCameraSelects() {
+        const calSelect = document.getElementById("calendarCameraSelect");
+        const bookSelect = document.getElementById("bookingCameraSelect");
+
+        if (calSelect) {
+          calSelect.innerHTML =
+            `<option value="ALL">ทุกกล้องในร้าน (ภาพรวม 16 รุ่น)</option>` +
+            CAMERAS.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+          calSelect.value = state.calendarCameraId;
+        }
+
+        if (bookSelect) {
+          bookSelect.innerHTML = CAMERAS.map(
+            (c) => `<option value="${c.id}">${c.name} (${c.prices.d1}.-/วัน)</option>`
+          ).join("");
+        }
+      }
+
+      function updateBookingSummaryPreview() {
+        const camSelect = document.getElementById("bookingCameraSelect");
+        const startInp = document.getElementById("bookingStartInput");
+        const endInp = document.getElementById("bookingEndInput");
+        const box = document.getElementById("bookingSummaryBox");
+        if (!camSelect || !startInp || !endInp || !box) return;
+
+        const cam = CAMERAS.find((c) => c.id === camSelect.value) || CAMERAS[0];
+        let s = startInp.value || todayIso;
+        let e = endInp.value || s;
+        if (e < s) {
+          e = s;
+          endInp.value = e;
+        }
+
+        const days = countRentalDays(s, e);
+        const total = calculateRentalTotal(cam, days);
+        const isFree = isCameraAvailableForRange(cam.id, s, e);
+
+        box.innerHTML = `
+          <div><strong>รุ่นกล้อง:</strong> ${cam.name}</div>
+          <div><strong>ช่วงเวลาเช่า:</strong> ${formatThaiDate(s)} ถึง ${formatThaiDate(e)} (${days} วัน)</div>
+          <div><strong>ยอดประมาณการ:</strong> <span style="color:var(--accent-brown-dark); font-weight:700;">${total}.-</span></div>
+          <div style="margin-top:4px; color:${isFree ? "var(--ok-text)" : "var(--busy-text)"}; font-weight:600;">
+            ${isFree ? "✓ ว่างในช่วงวันที่เลือก" : "⚠ มีคิวทับในช่วงวันที่เลือก (ส่งคิวรอแอดมินตรวจสอบได้)"}
+          </div>
+        `;
+      }
+
+      function openBookingModal(cameraId, startIso, endIso) {
+        const modal = document.getElementById("bookingModal");
+        const camSelect = document.getElementById("bookingCameraSelect");
+        const startInp = document.getElementById("bookingStartInput");
+        const endInp = document.getElementById("bookingEndInput");
+        if (!modal) return;
+
+        if (camSelect && cameraId) camSelect.value = cameraId;
+        if (startInp) startInp.value = startIso || state.startDate || todayIso;
+        if (endInp) endInp.value = endIso || state.endDate || addDaysIso(startInp ? startInp.value : todayIso, 1);
+
+        updateBookingSummaryPreview();
+        modal.classList.add("open");
+      }
+
+      function closeBookingModal() {
+        const modal = document.getElementById("bookingModal");
+        if (modal) modal.classList.remove("open");
+      }
+
+      function openAdminModal() {
+        const modal = document.getElementById("adminModal");
+        const pinGate = document.getElementById("adminPinGate");
+        const consoleBody = document.getElementById("adminConsoleBody");
+        const pinErr = document.getElementById("pinErrorMsg");
+        const pinInput = document.getElementById("adminPinInput");
+        if (!modal) return;
+
+        if (pinErr) pinErr.style.display = "none";
+        if (pinInput) pinInput.value = "";
+
+        if (state.adminUnlocked) {
+          if (pinGate) pinGate.style.display = "none";
+          if (consoleBody) consoleBody.style.display = "block";
+          renderAdminQueue();
+        } else {
+          if (pinGate) pinGate.style.display = "block";
+          if (consoleBody) consoleBody.style.display = "none";
+        }
+
+        modal.classList.add("open");
+      }
+
+      function closeAdminModal() {
+        const modal = document.getElementById("adminModal");
+        if (modal) modal.classList.remove("open");
+      }
+
+      function renderAdminQueue() {
+        const listEl = document.getElementById("adminQueueList");
+        const countLabel = document.getElementById("adminQueueCountLabel");
+        if (!listEl) return;
+
+        if (countLabel) countLabel.textContent = `คิวทั้งหมด: ${state.bookings.length} รายการ`;
+
+        if (state.bookings.length === 0) {
+          listEl.innerHTML = `<p class="section-sub">ยังไม่มีรายการจองคิวในระบบครับ</p>`;
+          return;
+        }
+
+        const sorted = [...state.bookings].sort((a, b) => a.startDate.localeCompare(b.startDate));
+        listEl.innerHTML = sorted
+          .map((b) => {
+            const cam = CAMERAS.find((c) => c.id === b.cameraId);
+            const isConfirmed = b.status === "confirmed";
+            return `
+              <div class="queue-item">
+                <div>
+                  <div style="font-weight:700; font-size:0.9rem;">
+                    ${cam ? cam.name : b.cameraId}
+                    <span class="status-badge ${isConfirmed ? "avail" : "partial"}" style="margin-left:6px;">
+                      ${isConfirmed ? "ยืนยันแล้ว" : "รอตรวจสอบ"}
+                    </span>
+                  </div>
+                  <div class="queue-meta">
+                    ช่วงวันที่: ${formatThaiDate(b.startDate)} – ${formatThaiDate(b.endDate)} • ผู้เช่า: ${b.renterName} (${b.renterContact})
+                    ${b.note ? `• หมายเหตุ: ${b.note}` : ""}
+                  </div>
+                </div>
+                <div class="queue-actions">
+                  ${
+                    !isConfirmed
+                      ? `<button type="button" class="btn-pill primary" data-approve-id="${b.id}">ยืนยันคิว</button>`
+                      : `<button type="button" class="btn-pill" data-pending-id="${b.id}">ตั้งเป็นรอตรวจ</button>`
+                  }
+                  <button type="button" class="btn-pill danger" data-delete-id="${b.id}">ลบคิว</button>
                 </div>
               </div>
             `;
           })
-          .join('');
+          .join("");
 
-        bookingsBox.querySelectorAll('.admin-bk-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-bk-id');
-            const action = btn.getAttribute('data-bk-action');
-            if (action === 'delete') {
-              state.bookings = state.bookings.filter((b) => b.id !== id);
-              saveSnapshot(true, { type: 'BOOKING_DELETE', bookingId: id });
-              showToast('ลบรายการจองออกจากระบบเรียลไทม์แล้ว');
-            } else {
-              const target = state.bookings.find((b) => b.id === id);
-              if (target) {
-                target.status = action;
-                saveSnapshot(true, { type: 'BOOKING_STATUS', bookingId: id });
-                showToast(
-                  action === 'confirmed'
-                    ? `ยืนยันคิว ${target.cameraName} เรียบร้อยแล้ว`
-                    : `ยกเลิกคิว ${target.cameraName} เรียบร้อยแล้ว`
-                );
-              }
-            }
-            renderAll();
+        listEl.querySelectorAll("[data-approve-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-approve-id");
+            const next = state.bookings.map((item) => (item.id === id ? { ...item, status: "confirmed" } : item));
+            persistBookingsToCloud(next, true);
+          });
+        });
+
+        listEl.querySelectorAll("[data-pending-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-pending-id");
+            const next = state.bookings.map((item) => (item.id === id ? { ...item, status: "pending" } : item));
+            persistBookingsToCloud(next, true);
+          });
+        });
+
+        listEl.querySelectorAll("[data-delete-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-delete-id");
+            const next = state.bookings.filter((item) => item.id !== id);
+            persistBookingsToCloud(next, true);
           });
         });
       }
 
-      const camsBox = document.getElementById('adminCamerasGrid');
-      camsBox.innerHTML = state.cameras
-        .map(
-          (cam) => `
-            <div class="rounded-2xl bg-creamBg border border-cardBorder p-3 flex items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-14 h-10 rounded-xl vector-stage p-1 flex items-center justify-center shrink-0">
-                  ${buildCameraVectorSvg(cam, true)}
-                </div>
-                <div class="min-w-0">
-                  <div class="font-display font-bold text-espresso truncate">${cam.name}</div>
-                  <div class="text-mocha">${cam.pricePerDay}.-/วัน</div>
-                </div>
-              </div>
-              <select
-                data-cam-status-id="${cam.id}"
-                class="admin-cam-status rounded-xl border border-cardBorder bg-white px-2.5 py-1.5 text-xs font-display font-semibold text-espresso cursor-pointer shrink-0"
-              >
-                <option value="available" ${cam.status === 'available' ? 'selected' : ''}>ว่างพร้อมจอง</option>
-                <option value="maintenance" ${cam.status === 'maintenance' ? 'selected' : ''}>เช็กสภาพ</option>
-                <option value="unavailable" ${cam.status === 'unavailable' ? 'selected' : ''}>ไม่ว่าง</option>
-              </select>
-            </div>
-          `
-        )
-        .join('');
-
-      camsBox.querySelectorAll('.admin-cam-status').forEach((sel) => {
-        sel.addEventListener('change', () => {
-          const camId = sel.getAttribute('data-cam-status-id');
-          const cam = state.cameras.find((c) => c.id === camId);
-          if (cam) {
-            cam.status = sel.value;
-            saveSnapshot(true, { type: 'CAMERA_STATUS', cameraId: camId });
-            renderAll();
-            showToast(`อัปเดตสถานะ ${cam.name} เรียลไทม์แล้ว`);
+      function parseFlexibleConfig(rawText) {
+        const cleaned = rawText
+          .replace(/const\s+firebaseConfig\s*=\s*/i, "")
+          .replace(/;\s*$/, "")
+          .trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (err) {
+          // Allow JS object literal format pasted from Firebase console
+          const fn = new Function(`return (${cleaned});`);
+          const result = fn();
+          if (!result || typeof result !== "object") {
+            throw new Error("Invalid config");
           }
+          return result;
+        }
+      }
+
+      function openFirebaseModal() {
+        const modal = document.getElementById("firebaseModal");
+        const ta = document.getElementById("firebaseConfigTextarea");
+        if (ta) {
+          ta.value = JSON.stringify(loadFirebaseConfig(), null, 2);
+        }
+        if (modal) modal.classList.add("open");
+      }
+
+      function closeFirebaseModal() {
+        const modal = document.getElementById("firebaseModal");
+        if (modal) modal.classList.remove("open");
+      }
+
+      function resetAllFilters() {
+        const nowIso = toIsoDate(new Date());
+        state.startDate = nowIso;
+        state.endDate = addDaysIso(nowIso, 1);
+        state.searchQuery = "";
+        state.category = "ALL";
+        state.onlyAvailable = false;
+
+        const sInput = document.getElementById("startDateInput");
+        const eInput = document.getElementById("endDateInput");
+        const searchInp = document.getElementById("searchInput");
+        const availBtn = document.getElementById("onlyAvailableBtn");
+
+        if (sInput) sInput.value = state.startDate;
+        if (eInput) eInput.value = state.endDate;
+        if (searchInp) searchInp.value = "";
+        if (availBtn) {
+          availBtn.classList.remove("active");
+          availBtn.setAttribute("aria-pressed", "false");
+        }
+
+        document.querySelectorAll(".cat-btn[data-category]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-category") === "ALL");
         });
-      });
-    }
 
-    function renderAll() {
-      renderTopStats();
-      renderCamerasGrid();
-      renderCalendar();
-      renderLiveQueue();
-      renderAdminConsole();
-    }
+        renderAll();
+      }
 
-    /**
-     * Firebase Config Modal Logic
-     */
-    function openFirebaseModal() {
-      const saved = getSavedFirebaseSettings();
-      const pathInput = document.getElementById('firebaseDbPathInput');
-      const jsonInput = document.getElementById('firebaseConfigJsonInput');
-      const feedback = document.getElementById('firebaseModalFeedback');
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toastBanner");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          el.classList.remove("show");
+        }, 2800);
+      }
 
-      pathInput.value = saved?.path || rtdbActivePath || 'cameraloei_store_v1';
-      jsonInput.value = saved?.config ? JSON.stringify(saved.config, null, 2) : '';
-      feedback.className = 'text-xs font-medium text-mocha';
-      feedback.textContent = state.rtdbConnected
-        ? `● เชื่อมต่อ Firebase Realtime Database อยู่ (${rtdbActivePath})`
-        : 'กำลังใช้งานโหมด Local + Tab Sync (วาง Firebase Config เพื่อซิงก์ข้ามเครื่อง)';
+      // -----------------------------------------------------------------------
+      // 10. Event Listeners & Bootstrapping
+      // -----------------------------------------------------------------------
+      function bindEvents() {
+        const sInput = document.getElementById("startDateInput");
+        const eInput = document.getElementById("endDateInput");
+        const searchInp = document.getElementById("searchInput");
 
-      const modal = document.getElementById('firebaseConfigModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
+        if (sInput) {
+          sInput.value = state.startDate;
+          sInput.addEventListener("change", () => {
+            state.startDate = sInput.value || todayIso;
+            if (state.endDate < state.startDate) {
+              state.endDate = addDaysIso(state.startDate, 1);
+              if (eInput) eInput.value = state.endDate;
+            }
+            renderFilterSummary();
+            renderCameraGrid();
+          });
+        }
 
-    function closeFirebaseModal() {
-      const modal = document.getElementById('firebaseConfigModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+        if (eInput) {
+          eInput.value = state.endDate;
+          eInput.addEventListener("change", () => {
+            state.endDate = eInput.value || state.startDate;
+            if (state.endDate < state.startDate) {
+              state.endDate = state.startDate;
+              eInput.value = state.endDate;
+            }
+            renderFilterSummary();
+            renderCameraGrid();
+          });
+        }
 
-    document.getElementById('btnOpenFirebaseModal').addEventListener('click', openFirebaseModal);
-    document.getElementById('btnAdminOpenFirebase').addEventListener('click', openFirebaseModal);
-    document.getElementById('btnCloseFirebaseModal').addEventListener('click', closeFirebaseModal);
-    document.getElementById('firebaseConfigModal').addEventListener('click', (e) => {
-      if (e.target.id === 'firebaseConfigModal') closeFirebaseModal();
-    });
+        if (searchInp) {
+          searchInp.addEventListener("input", () => {
+            state.searchQuery = searchInp.value;
+            renderCameraGrid();
+          });
+        }
 
-    document.getElementById('btnDisconnectFirebase').addEventListener('click', () => {
-      detachRealtimeListeners();
+        document.querySelectorAll(".cat-btn[data-category]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.category = btn.getAttribute("data-category") || "ALL";
+            document.querySelectorAll(".cat-btn[data-category]").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+            });
+            renderCameraGrid();
+          });
+        });
+
+        const availBtn = document.getElementById("onlyAvailableBtn");
+        if (availBtn) {
+          availBtn.addEventListener("click", () => {
+            state.onlyAvailable = !state.onlyAvailable;
+            availBtn.classList.toggle("active", state.onlyAvailable);
+            availBtn.setAttribute("aria-pressed", String(state.onlyAvailable));
+            renderCameraGrid();
+          });
+        }
+
+        const resetBtn = document.getElementById("resetFiltersBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", resetAllFilters);
+        }
+
+        // Calendar controls
+        const calSelect = document.getElementById("calendarCameraSelect");
+        if (calSelect) {
+          calSelect.addEventListener("change", () => {
+            state.calendarCameraId = calSelect.value;
+            renderCalendar();
+          });
+        }
+
+        const prevBtn = document.getElementById("prevMonthBtn");
+        const nextBtn = document.getElementById("nextMonthBtn");
+        const todayBtn = document.getElementById("todayMonthBtn");
+
+        if (prevBtn) {
+          prevBtn.addEventListener("click", () => {
+            state.calendarMonth -= 1;
+            if (state.calendarMonth < 0) {
+              state.calendarMonth = 11;
+              state.calendarYear -= 1;
+            }
+            renderCalendar();
+          });
+        }
+
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            state.calendarMonth += 1;
+            if (state.calendarMonth > 11) {
+              state.calendarMonth = 0;
+              state.calendarYear += 1;
+            }
+            renderCalendar();
+          });
+        }
+
+        if (todayBtn) {
+          todayBtn.addEventListener("click", () => {
+            const now = new Date();
+            state.calendarYear = now.getFullYear();
+            state.calendarMonth = now.getMonth();
+            state.selectedCalendarDay = toIsoDate(now);
+            renderCalendar();
+          });
+        }
+
+        // Booking Modal
+        const closeBookBtn = document.getElementById("closeBookingModal");
+        const cancelBookBtn = document.getElementById("cancelBookingBtn");
+        const bookModal = document.getElementById("bookingModal");
+        const bookForm = document.getElementById("bookingForm");
+        const bookCamSel = document.getElementById("bookingCameraSelect");
+        const bookStartInp = document.getElementById("bookingStartInput");
+        const bookEndInp = document.getElementById("bookingEndInput");
+
+        if (closeBookBtn) closeBookBtn.addEventListener("click", closeBookingModal);
+        if (cancelBookBtn) cancelBookBtn.addEventListener("click", closeBookingModal);
+        if (bookModal) {
+          bookModal.addEventListener("click", (e) => {
+            if (e.target === bookModal) closeBookingModal();
+          });
+        }
+        if (bookCamSel) bookCamSel.addEventListener("change", updateBookingSummaryPreview);
+        if (bookStartInp) bookStartInp.addEventListener("change", updateBookingSummaryPreview);
+        if (bookEndInp) bookEndInp.addEventListener("change", updateBookingSummaryPreview);
+
+        if (bookForm) {
+          bookForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const cameraId = bookCamSel ? bookCamSel.value : CAMERAS[0].id;
+            const startDate = bookStartInp ? bookStartInp.value : todayIso;
+            const endDate = bookEndInp && bookEndInp.value >= startDate ? bookEndInp.value : startDate;
+            const renterName = (document.getElementById("renterNameInput")?.value || "").trim();
+            const renterContact = (document.getElementById("renterContactInput")?.value || "").trim();
+            const note = (document.getElementById("renterNoteInput")?.value || "").trim();
+
+            if (!renterName || !renterContact) {
+              showToast("กรุณากรอกชื่อผู้เช่าและช่องทางติดต่อครับ");
+              return;
+            }
+
+            const newBooking = {
+              id: "bk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+              cameraId,
+              startDate,
+              endDate,
+              renterName,
+              renterContact,
+              note,
+              status: "pending",
+              createdAt: Date.now()
+            };
+
+            persistBookingsToCloud([...state.bookings, newBooking], true);
+            bookForm.reset();
+            closeBookingModal();
+          });
+        }
+
+        // Admin Modal
+        const openAdminBtn = document.getElementById("openAdminBtn");
+        const closeAdminBtn = document.getElementById("closeAdminModal");
+        const adminModal = document.getElementById("adminModal");
+        const verifyPinBtn = document.getElementById("verifyPinBtn");
+        const pinInput = document.getElementById("adminPinInput");
+        const lockAdminBtn = document.getElementById("lockAdminBtn");
+        const resetSampleBtn = document.getElementById("resetSampleBookingsBtn");
+
+        if (openAdminBtn) openAdminBtn.addEventListener("click", openAdminModal);
+        if (closeAdminBtn) closeAdminBtn.addEventListener("click", closeAdminModal);
+        if (adminModal) {
+          adminModal.addEventListener("click", (e) => {
+            if (e.target === adminModal) closeAdminModal();
+          });
+        }
+
+        const handlePinCheck = () => {
+          const val = (pinInput?.value || "").trim();
+          const errEl = document.getElementById("pinErrorMsg");
+          if (val === ADMIN_PIN) {
+            state.adminUnlocked = true;
+            if (errEl) errEl.style.display = "none";
+            document.getElementById("adminPinGate").style.display = "none";
+            document.getElementById("adminConsoleBody").style.display = "block";
+            renderAdminQueue();
+          } else if (errEl) {
+            errEl.style.display = "block";
+          }
+        };
+
+        if (verifyPinBtn) verifyPinBtn.addEventListener("click", handlePinCheck);
+        if (pinInput) {
+          pinInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handlePinCheck();
+            }
+          });
+        }
+
+        if (lockAdminBtn) {
+          lockAdminBtn.addEventListener("click", () => {
+            state.adminUnlocked = false;
+            document.getElementById("adminPinGate").style.display = "block";
+            document.getElementById("adminConsoleBody").style.display = "none";
+          });
+        }
+
+        if (resetSampleBtn) {
+          resetSampleBtn.addEventListener("click", () => {
+            persistBookingsToCloud(getInitialSampleBookings(), true);
+          });
+        }
+
+        // Firebase Modal
+        const openFbBtn = document.getElementById("openFirebaseBtn");
+        const closeFbBtn = document.getElementById("closeFirebaseModal");
+        const cancelFbBtn = document.getElementById("cancelFirebaseBtn");
+        const fbModal = document.getElementById("firebaseModal");
+        const restoreFbBtn = document.getElementById("restoreDefaultConfigBtn");
+        const saveFbBtn = document.getElementById("saveFirebaseConfigBtn");
+
+        if (openFbBtn) openFbBtn.addEventListener("click", openFirebaseModal);
+        if (closeFbBtn) closeFbBtn.addEventListener("click", closeFirebaseModal);
+        if (cancelFbBtn) cancelFbBtn.addEventListener("click", closeFirebaseModal);
+        if (fbModal) {
+          fbModal.addEventListener("click", (e) => {
+            if (e.target === fbModal) closeFirebaseModal();
+          });
+        }
+
+        if (restoreFbBtn) {
+          restoreFbBtn.addEventListener("click", () => {
+            const ta = document.getElementById("firebaseConfigTextarea");
+            if (ta) ta.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+            saveFirebaseConfig(DEFAULT_FIREBASE_CONFIG);
+            initRealtimeDatabase(DEFAULT_FIREBASE_CONFIG);
+            showToast("คืนค่า Config ของ cameraloei แล้ว");
+          });
+        }
+
+        if (saveFbBtn) {
+          saveFbBtn.addEventListener("click", () => {
+            const ta = document.getElementById("firebaseConfigTextarea");
+            if (!ta) return;
+            try {
+              const parsed = parseFlexibleConfig(ta.value);
+              if (!parsed.databaseURL) {
+                showToast("กรุณาระบุ databaseURL ใน Firebase Config ด้วยครับ");
+                return;
+              }
+              const merged = { ...DEFAULT_FIREBASE_CONFIG, ...parsed };
+              saveFirebaseConfig(merged);
+              initRealtimeDatabase(merged);
+              closeFirebaseModal();
+              showToast("บันทึก Firebase Config และเริ่มเชื่อมต่อใหม่แล้ว");
+            } catch (err) {
+              showToast("รูปแบบ Firebase Config ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
+            }
+          });
+        }
+      }
+
+      // Boot safely even if external scripts have network latency
       try {
-        localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
-      } catch (_) {}
-      const feedback = document.getElementById('firebaseModalFeedback');
-      feedback.className = 'text-xs font-medium text-amber-800';
-      feedback.textContent = 'ยกเลิกการเชื่อมต่อ Firebase Realtime Database แล้ว';
-      showToast('ยกเลิกการเชื่อมต่อ Firebase แล้ว');
-    });
-
-    document.getElementById('firebaseConfigForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const rawCfg = document.getElementById('firebaseConfigJsonInput').value;
-      const dbPath = (document.getElementById('firebaseDbPathInput').value || 'cameraloei_store_v1').trim();
-      const feedback = document.getElementById('firebaseModalFeedback');
-
-      let parsedConfig = null;
-      try {
-        parsedConfig = parseFirebaseConfigInput(rawCfg);
+        state.bookings = loadBookingsLocal();
+        populateCameraSelects();
+        bindEvents();
+        updateSyncBadge();
+        renderAll();
+        initRealtimeDatabase(loadFirebaseConfig());
       } catch (err) {
-        feedback.className = 'text-xs font-medium text-rose-700';
-        feedback.textContent = 'รูปแบบ Firebase Config ไม่ถูกต้อง กรุณาตรวจสอบ JSON หรืออ็อบเจกต์ที่คัดลอกมา';
-        return;
+        state.bookings = getInitialSampleBookings();
+        populateCameraSelects();
+        renderAll();
       }
-
-      if (!parsedConfig || !parsedConfig.apiKey || (!parsedConfig.databaseURL && !parsedConfig.projectId)) {
-        feedback.className = 'text-xs font-medium text-rose-700';
-        feedback.textContent = 'กรุณาระบุ apiKey และ databaseURL หรือ projectId ให้ครบถ้วน';
-        return;
-      }
-
-      try {
-        localStorage.setItem(
-          FB_CONFIG_STORAGE_KEY,
-          JSON.stringify({ config: parsedConfig, path: dbPath })
-        );
-      } catch (_) {}
-
-      const ok = connectFirebaseRealtimeDatabase(parsedConfig, dbPath);
-      if (ok) {
-        feedback.className = 'text-xs font-medium text-mintBadgeText';
-        feedback.textContent = '✓ เชื่อมต่อ Firebase Realtime Database สำเร็จแล้ว';
-        showToast('เชื่อมต่อ Firebase Realtime Database เรียลไทม์สำเร็จ');
-        setTimeout(() => closeFirebaseModal(), 500);
-      } else {
-        feedback.className = 'text-xs font-medium text-rose-700';
-        feedback.textContent = 'ไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบค่า Config อีกครั้ง';
-      }
-    });
-
-    /**
-     * Admin PIN Modal Logic
-     */
-    function openAdminPinModal() {
-      if (state.adminUnlocked) {
-        document.getElementById('adminConsoleSection').scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
-      document.getElementById('adminPinInput').value = '';
-      document.getElementById('adminPinError').classList.add('hidden');
-      const modal = document.getElementById('adminPinModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => document.getElementById('adminPinInput').focus(), 50);
-    }
-
-    function closeAdminPinModal() {
-      const modal = document.getElementById('adminPinModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    document.getElementById('btnAdminEntry').addEventListener('click', openAdminPinModal);
-    document.getElementById('btnClosePinModal').addEventListener('click', closeAdminPinModal);
-    document.getElementById('adminPinModal').addEventListener('click', (e) => {
-      if (e.target.id === 'adminPinModal') closeAdminPinModal();
-    });
-
-    document.getElementById('adminPinForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = document.getElementById('adminPinInput').value.trim();
-      if (val === ADMIN_PIN) {
-        state.adminUnlocked = true;
-        closeAdminPinModal();
-        renderAdminConsole();
-        showToast('ปลดล็อกแผงจัดการร้านเรียบร้อยแล้ว');
-        document.getElementById('adminConsoleSection').scrollIntoView({ behavior: 'smooth' });
-      } else {
-        document.getElementById('adminPinError').classList.remove('hidden');
-        document.getElementById('adminPinInput').select();
-      }
-    });
-
-    document.getElementById('btnLockAdmin').addEventListener('click', () => {
-      state.adminUnlocked = false;
-      renderAdminConsole();
-      showToast('ล็อกแผงจัดการร้านแล้ว');
-    });
-
-    /**
-     * Customer Booking Modal Logic
-     */
-    function updateBookingModalQuote() {
-      const camId = document.getElementById('bookingCameraId').value;
-      const cam = state.cameras.find((c) => c.id === camId);
-      if (!cam) return;
-
-      const startVal = document.getElementById('bookingStartDate').value;
-      const endVal = document.getElementById('bookingEndDate').value;
-
-      if (startVal && endVal && compareISO(endVal, startVal) < 0) {
-        document.getElementById('bookingEndDate').value = startVal;
-      }
-
-      const finalStart = document.getElementById('bookingStartDate').value || dateToISO(new Date());
-      const finalEnd = document.getElementById('bookingEndDate').value || finalStart;
-      const days = calculateRentalDays(finalStart, finalEnd);
-      const total = cam.pricePerDay * days;
-
-      document.getElementById('modalDaysSummary').textContent = `${days} วัน`;
-      document.getElementById('modalRateSummary').textContent = `${cam.pricePerDay}.-/วัน`;
-      document.getElementById('modalTotalSummary').textContent = `${total.toLocaleString()}.-`;
-
-      const avail = getCameraAvailabilityForRange(cam, finalStart, finalEnd);
-      const warnEl = document.getElementById('modalConflictWarning');
-      if (avail.available) {
-        warnEl.className = 'text-xs font-medium text-mintBadgeText pt-1';
-        warnEl.textContent = `✓ กล้องว่างพร้อมจองในช่วงวันที่เลือก (${formatThaiDateShort(finalStart)} – ${formatThaiDateShort(finalEnd)})`;
-      } else {
-        warnEl.className = 'text-xs font-medium text-rose-700 pt-1';
-        warnEl.textContent = `✕ แจ้งเตือน: ${avail.label} (${avail.detail}) — ยังสามารถส่งคำขอจองคิวสำรองได้`;
-      }
-    }
-
-    function openBookingModal(cameraId, options = {}) {
-      const cam = state.cameras.find((c) => c.id === cameraId);
-      if (!cam) return;
-
-      document.getElementById('bookingCameraId').value = cam.id;
-      document.getElementById('modalCameraTitle').textContent = `${cam.name} (${cam.pricePerDay}.-/วัน)`;
-      document.getElementById('modalCameraSub').textContent = cam.subtitle;
-      document.getElementById('modalCameraVectorBox').innerHTML = buildCameraVectorSvg(cam, true);
-
-      const defaultStart = options.startDate || state.filterStartDate || dateToISO(new Date());
-      const defaultEnd = options.endDate || state.filterEndDate || defaultStart;
-
-      document.getElementById('bookingStartDate').value = defaultStart;
-      document.getElementById('bookingEndDate').value =
-        compareISO(defaultEnd, defaultStart) < 0 ? defaultStart : defaultEnd;
-
-      updateBookingModalQuote();
-
-      const modal = document.getElementById('bookingModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeBookingModal() {
-      const modal = document.getElementById('bookingModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    document.getElementById('btnCloseBookingModal').addEventListener('click', closeBookingModal);
-    document.getElementById('bookingModal').addEventListener('click', (e) => {
-      if (e.target.id === 'bookingModal') closeBookingModal();
-    });
-
-    ['bookingStartDate', 'bookingEndDate'].forEach((id) => {
-      document.getElementById(id).addEventListener('change', updateBookingModalQuote);
-    });
-
-    document.getElementById('bookingForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const camId = document.getElementById('bookingCameraId').value;
-      const cam = state.cameras.find((c) => c.id === camId);
-      if (!cam) return;
-
-      const startDate = document.getElementById('bookingStartDate').value;
-      const endDate = document.getElementById('bookingEndDate').value;
-      const customerName = document.getElementById('bookingCustomerName').value.trim();
-      const customerContact = document.getElementById('bookingCustomerContact').value.trim();
-      const note = document.getElementById('bookingNote').value.trim();
-
-      if (!customerName || !customerContact || !startDate || !endDate) {
-        showToast('กรุณากรอกชื่อ ช่องทางติดต่อ และวันที่เช่าให้ครบถ้วน');
-        return;
-      }
-
-      const safeEnd = compareISO(endDate, startDate) < 0 ? startDate : endDate;
-      const days = calculateRentalDays(startDate, safeEnd);
-      const totalPrice = cam.pricePerDay * days;
-
-      const newBooking = {
-        id: `bk-${Date.now()}`,
-        cameraId: cam.id,
-        cameraName: cam.name,
-        startDate,
-        endDate: safeEnd,
-        days,
-        pricePerDay: cam.pricePerDay,
-        totalPrice,
-        customerName,
-        customerContact,
-        note,
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-      };
-
-      state.bookings.unshift(newBooking);
-      state.selectedCalendarDate = startDate;
-      const [sy, sm] = startDate.split('-').map(Number);
-      state.calendarYear = sy;
-      state.calendarMonth = (sm || 1) - 1;
-
-      saveSnapshot(true);
-      renderAll();
-      closeBookingModal();
-      document.getElementById('bookingForm').reset();
-      showToast(`ส่งคำขอจอง ${cam.name} เรียบร้อยแล้ว`);
-    });
-
-    /**
-     * Event listeners for filters & calendar
-     */
-    document.getElementById('filterStartDate').addEventListener('change', (e) => {
-      state.filterStartDate = e.target.value || dateToISO(new Date());
-      if (compareISO(state.filterEndDate, state.filterStartDate) < 0) {
-        state.filterEndDate = state.filterStartDate;
-      }
-      renderAll();
-    });
-
-    document.getElementById('filterEndDate').addEventListener('change', (e) => {
-      const val = e.target.value || state.filterStartDate;
-      state.filterEndDate = compareISO(val, state.filterStartDate) < 0 ? state.filterStartDate : val;
-      renderAll();
-    });
-
-    document.getElementById('btnResetDates').addEventListener('click', () => {
-      const t = dateToISO(new Date());
-      state.filterStartDate = t;
-      state.filterEndDate = addDaysISO(t, 1);
-      renderAll();
-      showToast('รีเซตช่วงวันที่เป็นวันนี้ถึงพรุ่งนี้แล้ว');
-    });
-
-    document.getElementById('calendarCameraFilter').addEventListener('change', (e) => {
-      state.calendarCameraFilter = e.target.value;
-      renderCalendar();
-    });
-
-    document.getElementById('btnPrevMonth').addEventListener('click', () => {
-      state.calendarMonth -= 1;
-      if (state.calendarMonth < 0) {
-        state.calendarMonth = 11;
-        state.calendarYear -= 1;
-      }
-      renderCalendar();
-    });
-
-    document.getElementById('btnNextMonth').addEventListener('click', () => {
-      state.calendarMonth += 1;
-      if (state.calendarMonth > 11) {
-        state.calendarMonth = 0;
-        state.calendarYear += 1;
-      }
-      renderCalendar();
-    });
-
-    document.getElementById('btnTodayMonth').addEventListener('click', () => {
-      const now = new Date();
-      state.calendarYear = now.getFullYear();
-      state.calendarMonth = now.getMonth();
-      state.selectedCalendarDate = dateToISO(now);
-      renderCalendar();
-    });
-
-    document.getElementById('searchCameraInput').addEventListener('input', (e) => {
-      state.searchQuery = e.target.value;
-      renderCamerasGrid();
-    });
-
-    document.querySelectorAll('.cat-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.category = btn.getAttribute('data-cat');
-        document.querySelectorAll('.cat-pill').forEach((p) => {
-          const active = p.getAttribute('data-cat') === state.category;
-          p.className = active
-            ? 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-display font-semibold transition cursor-pointer bg-rosewood text-white'
-            : 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-display font-medium transition cursor-pointer bg-pillBeige text-mocha hover:text-espresso';
-        });
-        renderCamerasGrid();
-      });
-    });
-
-    document.getElementById('btnResetDemoData').addEventListener('click', () => {
-      state.cameras = JSON.parse(JSON.stringify(INITIAL_CAMERAS));
-      state.bookings = buildSeedBookings();
-      saveSnapshot(true);
-      renderAll();
-      showToast('รีเซตข้อมูลกล้องและคิวจองเริ่มต้นเรียบร้อยแล้ว');
-    });
-
-    // Boot application
-    loadLocalSnapshot();
-    renderAll();
-
-    const savedFirebase = getSavedFirebaseSettings();
-    if (savedFirebase && savedFirebase.config) {
-      connectFirebaseRealtimeDatabase(savedFirebase.config, savedFirebase.path);
-    }
+    })();
   </script>
 </body>
 </html>
