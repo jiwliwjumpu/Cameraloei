@@ -140,10 +140,19 @@
 
       <!-- Cloud Sync Pill + Quick Calendar & Admin Buttons -->
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mintBadgeBg border border-emerald-200/90 text-mintBadgeText text-[11px] sm:text-xs font-display font-medium">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>CLOUD SYNC • อัปเดตล่าสุด: <strong id="lastSyncTimeText">--:--:--</strong></span>
+        <div id="syncStatusPill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mintBadgeBg border border-emerald-200/90 text-mintBadgeText text-[11px] sm:text-xs font-display font-medium">
+          <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="syncStatusLabel">LOCAL / BROADCAST SYNC</span>
+          <span>• อัปเดตล่าสุด: <strong id="lastSyncTimeText">--:--:--</strong></span>
         </div>
+
+        <button
+          id="btnOpenFirebaseModal"
+          type="button"
+          class="px-3 py-1.5 rounded-full bg-white hover:bg-stagePink border border-cardBorder text-espresso text-xs font-display font-semibold transition cursor-pointer"
+        >
+          🔥 ตั้งค่า Firebase
+        </button>
 
         <a
           href="#calendar-section"
@@ -412,11 +421,18 @@
             จัดการคิวจองและสถานะกล้องทั้งหมด (16 รายการ)
           </h2>
           <p class="text-xs sm:text-sm text-mocha">
-            ตรวจสอบเบอร์ติดต่อ/LINE ลูกค้า กดยืนยันคิว ยกเลิกคิว หรือเปลี่ยนสถานะกล้องได้ทันที (อัปเดตทุกแท็บอัตโนมัติ)
+            ตรวจสอบเบอร์ติดต่อ/LINE ลูกค้า กดยืนยันคิว ยกเลิกคิว หรือเปลี่ยนสถานะกล้องได้ทันที (อัปเดตทุกแท็บและ Firebase Realtime Database อัตโนมัติ)
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnAdminOpenFirebase"
+            type="button"
+            class="px-3.5 py-2 rounded-2xl bg-stagePink hover:bg-[#EDDCDD] text-rosewood border border-stagePinkBorder text-xs font-display font-semibold transition cursor-pointer"
+          >
+            🔥 ตั้งค่า Firebase DB
+          </button>
           <button
             id="btnResetDemoData"
             type="button"
@@ -459,6 +475,89 @@
       <div>เช่ากล้องง่ายๆ ถ่ายสวยทุกช่วงเวลา • รับ-ส่งตัวเมืองเลย</div>
     </div>
   </footer>
+
+  <!-- Firebase Realtime Database Config Modal -->
+  <div
+    id="firebaseConfigModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/50 backdrop-blur-xs p-4"
+  >
+    <div class="cute-card rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-cardBorder pb-3">
+        <div>
+          <div class="text-xs font-display font-semibold text-rosewood">FIREBASE REALTIME DATABASE (v10.12.2 COMPAT)</div>
+          <h3 class="font-display text-lg font-bold text-espresso mt-0.5">
+            เชื่อมต่อ Realtime Database ข้ามเครื่อง
+          </h3>
+        </div>
+        <button
+          id="btnCloseFirebaseModal"
+          type="button"
+          class="w-8 h-8 rounded-full bg-pillBeige hover:bg-[#E5D7D1] text-espresso flex items-center justify-center text-sm font-bold cursor-pointer"
+          aria-label="ปิดหน้าต่างตั้งค่า Firebase"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-creamBg border border-cardBorder p-3.5 text-xs text-mocha space-y-1.5">
+        <div class="font-display font-bold text-espresso">วิธีเชื่อมต่อ (โปรเจกต์ Cameraloei):</div>
+        <div>1. เปิด Firebase Console &gt; โปรเจกต์ของคุณ &gt; Project settings &gt; Your apps &gt; เลือก Web app แล้วคัดลอก <code class="text-espresso font-semibold">firebaseConfig</code> หรือ <code class="text-espresso font-semibold">databaseURL</code></div>
+        <div>2. วางอ็อบเจกต์ JSON หรือโค้ด <code class="text-espresso font-semibold">firebaseConfig</code> ด้านล่าง แล้วกดบันทึกเพื่อเริ่มซิงก์เรียลไทม์ด้วย <code class="text-espresso font-semibold">onValue</code>, <code class="text-espresso font-semibold">set</code>, <code class="text-espresso font-semibold">update</code> และ <code class="text-espresso font-semibold">remove</code></div>
+      </div>
+
+      <form id="firebaseConfigForm" class="space-y-3">
+        <div class="space-y-1">
+          <label for="firebaseDbPathInput" class="block text-xs font-display font-semibold text-espresso">
+            พาธฐานข้อมูลใน Realtime Database
+          </label>
+          <input
+            id="firebaseDbPathInput"
+            type="text"
+            value="cameraloei_store_v1"
+            class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2 text-xs sm:text-sm font-mono text-espresso focus:outline-none focus:border-rosewood"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="firebaseConfigJsonInput" class="block text-xs font-display font-semibold text-espresso">
+            Firebase Config (JSON หรือ object จาก Firebase Console)
+          </label>
+          <textarea
+            id="firebaseConfigJsonInput"
+            rows="6"
+            placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "cameraloei.firebaseapp.com",
+  "databaseURL": "https://cameraloei-default-rtdb.firebaseio.com",
+  "projectId": "cameraloei",
+  "storageBucket": "cameraloei.firebasestorage.app",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'
+            class="w-full rounded-2xl border border-cardBorder bg-creamBg px-3.5 py-2.5 text-xs font-mono text-espresso focus:outline-none focus:border-rosewood"
+          ></textarea>
+        </div>
+
+        <div id="firebaseModalFeedback" class="text-xs font-medium text-mocha"></div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button
+            id="btnDisconnectFirebase"
+            type="button"
+            class="px-3.5 py-2 rounded-2xl bg-pillBeige hover:bg-[#E5D7D1] text-espresso text-xs font-display font-semibold transition cursor-pointer"
+          >
+            ยกเลิกการเชื่อม DB
+          </button>
+          <button
+            type="submit"
+            class="btn-rosewood px-4 py-2 rounded-2xl text-xs sm:text-sm font-display font-semibold transition cursor-pointer"
+          >
+            บันทึกและเชื่อมต่อเรียลไทม์
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Admin PIN Gate Modal -->
   <div
@@ -634,6 +733,10 @@
       </form>
     </div>
   </div>
+
+  <!-- Firebase Compat SDK v10.12.2 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     /**
@@ -1192,9 +1295,18 @@
 
     const ADMIN_PIN = '1234';
     const STORAGE_KEY = 'loei_camera_rental_vector_v3';
+    const FB_CONFIG_STORAGE_KEY = 'loei_camera_rental_rtdb_config_v1';
     const CHANNEL_NAME = 'loei_camera_rental_vector_channel_v3';
     const broadcastChannel =
       typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    // Optional pre-configured Firebase Realtime Database config (can also be set via UI modal)
+    const DEFAULT_FIREBASE_CONFIG = null;
+
+    let rtdbInstance = null;
+    let rtdbRootRef = null;
+    let rtdbActivePath = 'cameraloei_store_v1';
+    let isRemoteSyncApplying = false;
 
     const nowObj = new Date();
     const todayISO = dateToISO(nowObj);
@@ -1212,6 +1324,7 @@
       calendarCameraFilter: 'all',
       selectedCalendarDate: todayISO,
       adminUnlocked: false,
+      rtdbConnected: false,
       lastUpdatedStr: formatTimeNow(),
     };
 
@@ -1231,7 +1344,163 @@
       if (el) el.textContent = state.lastUpdatedStr;
     }
 
-    function saveSnapshot(broadcast = true) {
+    function renderSyncBadge() {
+      const pill = document.getElementById('syncStatusPill');
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncStatusLabel');
+      const timeEl = document.getElementById('lastSyncTimeText');
+      if (timeEl) timeEl.textContent = state.lastUpdatedStr;
+      if (!pill || !dot || !label) return;
+
+      if (state.rtdbConnected) {
+        pill.className =
+          'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mintBadgeBg border border-emerald-300 text-mintBadgeText text-[11px] sm:text-xs font-display font-medium';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+        label.textContent = 'FIREBASE RTDB LIVE';
+      } else {
+        pill.className =
+          'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF4E4] border border-[#E7D7B2] text-[#7C5B18] text-[11px] sm:text-xs font-display font-medium';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        label.textContent = 'LOCAL + TAB SYNC';
+      }
+    }
+
+    function parseFirebaseConfigInput(rawText) {
+      if (!rawText || !rawText.trim()) return null;
+      const trimmed = rawText.trim();
+      try {
+        return JSON.parse(trimmed);
+      } catch (_) {
+        // Support JS object literal pasted from Firebase Console
+        const normalized = trimmed
+          .replace(/^\s*(const|let|var)\s+firebaseConfig\s*=\s*/i, '')
+          .replace(/;\s*$/, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(normalized);
+      }
+    }
+
+    function getSavedFirebaseSettings() {
+      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
+        return {
+          config: DEFAULT_FIREBASE_CONFIG,
+          path: 'cameraloei_store_v1',
+        };
+      }
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.config && parsed.config.apiKey) {
+          return {
+            config: parsed.config,
+            path: (parsed.path || 'cameraloei_store_v1').trim() || 'cameraloei_store_v1',
+          };
+        }
+      } catch (err) {
+        console.warn('Failed to read saved Firebase settings:', err);
+      }
+      return null;
+    }
+
+    function detachRealtimeListeners() {
+      if (rtdbRootRef) {
+        try {
+          rtdbRootRef.off();
+        } catch (err) {
+          console.warn('Failed to detach RTDB listener:', err);
+        }
+      }
+      rtdbRootRef = null;
+      rtdbInstance = null;
+      state.rtdbConnected = false;
+      renderSyncBadge();
+    }
+
+    function connectFirebaseRealtimeDatabase(config, dbPath = 'cameraloei_store_v1') {
+      if (typeof firebase === 'undefined' || !firebase.database) {
+        showToast('ไม่พบไลบรารี Firebase Realtime Database');
+        return false;
+      }
+
+      try {
+        detachRealtimeListeners();
+        rtdbActivePath = (dbPath || 'cameraloei_store_v1').replace(/^\/+|\/+$/g, '') || 'cameraloei_store_v1';
+
+        const appName = `cameraloei_app_${config.projectId || 'default'}`;
+        const existingApp = firebase.apps.find((a) => a.name === appName);
+        const app = existingApp || firebase.initializeApp(config, appName);
+
+        rtdbInstance = config.databaseURL ? app.database(config.databaseURL) : app.database();
+        rtdbRootRef = rtdbInstance.ref(rtdbActivePath);
+        state.rtdbConnected = true;
+        renderSyncBadge();
+
+        // Listen for live changes using onValue
+        rtdbRootRef.on(
+          'value',
+          (snapshot) => {
+            const val = snapshot.val();
+            if (!val) {
+              // Seed initial data into empty Realtime Database node
+              isRemoteSyncApplying = true;
+              rtdbRootRef
+                .set({
+                  cameras: state.cameras,
+                  bookings: state.bookings,
+                  updatedAtStr: formatTimeNow(),
+                })
+                .catch((err) => console.warn('Initial RTDB seed error:', err))
+                .finally(() => {
+                  isRemoteSyncApplying = false;
+                });
+              return;
+            }
+
+            const remoteCameras = Array.isArray(val.cameras)
+              ? val.cameras
+              : val.cameras && typeof val.cameras === 'object'
+              ? Object.values(val.cameras)
+              : null;
+
+            const remoteBookings = Array.isArray(val.bookings)
+              ? val.bookings
+              : val.bookings && typeof val.bookings === 'object'
+              ? Object.values(val.bookings)
+              : [];
+
+            isRemoteSyncApplying = true;
+            try {
+              applyIncomingPayload({
+                cameras: remoteCameras && remoteCameras.length > 0 ? remoteCameras : state.cameras,
+                bookings: remoteBookings,
+                updatedAtStr: val.updatedAtStr || formatTimeNow(),
+              });
+            } finally {
+              isRemoteSyncApplying = false;
+            }
+          },
+          (error) => {
+            console.error('Firebase onValue error:', error);
+            state.rtdbConnected = false;
+            renderSyncBadge();
+            showToast('การเชื่อมต่อ Realtime Database ขัดข้อง โปรดตรวจสอบ Rules / Config');
+          }
+        );
+
+        return true;
+      } catch (err) {
+        console.error('Firebase initialization failed:', err);
+        state.rtdbConnected = false;
+        renderSyncBadge();
+        showToast('เชื่อมต่อ Firebase Realtime Database ไม่สำเร็จ');
+        return false;
+      }
+    }
+
+    function saveSnapshot(broadcast = true, mutationMeta = null) {
       updateSyncClock();
       const payload = {
         cameras: state.cameras,
@@ -1248,6 +1517,40 @@
           broadcastChannel.postMessage({ type: 'STATE_UPDATED', payload });
         } catch (err) {
           console.warn('BroadcastChannel post failed:', err);
+        }
+      }
+
+      // Sync with Firebase Realtime Database (set / update / remove)
+      if (!isRemoteSyncApplying && rtdbRootRef) {
+        try {
+          if (mutationMeta && mutationMeta.type === 'BOOKING_DELETE' && mutationMeta.bookingId) {
+            rtdbRootRef.child(`bookings/${mutationMeta.bookingId}`).remove().catch(() => {});
+            rtdbRootRef
+              .update({
+                bookings: state.bookings,
+                updatedAtStr: state.lastUpdatedStr,
+              })
+              .catch((err) => console.warn('RTDB remove sync error:', err));
+          } else if (mutationMeta && mutationMeta.type === 'CAMERA_STATUS' && mutationMeta.cameraId) {
+            const camIdx = state.cameras.findIndex((c) => c.id === mutationMeta.cameraId);
+            if (camIdx >= 0) {
+              rtdbRootRef
+                .child(`cameras/${camIdx}`)
+                .update({ status: state.cameras[camIdx].status })
+                .catch(() => {});
+            }
+            rtdbRootRef
+              .update({
+                updatedAtStr: state.lastUpdatedStr,
+              })
+              .catch((err) => console.warn('RTDB camera update error:', err));
+          } else {
+            rtdbRootRef
+              .set(payload)
+              .catch((err) => console.warn('RTDB set sync error:', err));
+          }
+        } catch (err) {
+          console.warn('RTDB write failed:', err);
         }
       }
     }
@@ -1439,7 +1742,7 @@
 
       document.getElementById('statAvailableNow').textContent = String(availCount);
       document.getElementById('statTotalModels').textContent = String(state.cameras.length);
-      document.getElementById('lastSyncTimeText').textContent = state.lastUpdatedStr;
+      renderSyncBadge();
     }
 
     /**
@@ -1897,11 +2200,13 @@
             const action = btn.getAttribute('data-bk-action');
             if (action === 'delete') {
               state.bookings = state.bookings.filter((b) => b.id !== id);
+              saveSnapshot(true, { type: 'BOOKING_DELETE', bookingId: id });
               showToast('ลบรายการจองออกจากระบบเรียลไทม์แล้ว');
             } else {
               const target = state.bookings.find((b) => b.id === id);
               if (target) {
                 target.status = action;
+                saveSnapshot(true, { type: 'BOOKING_STATUS', bookingId: id });
                 showToast(
                   action === 'confirmed'
                     ? `ยืนยันคิว ${target.cameraName} เรียบร้อยแล้ว`
@@ -1909,7 +2214,6 @@
                 );
               }
             }
-            saveSnapshot(true);
             renderAll();
           });
         });
@@ -1948,7 +2252,7 @@
           const cam = state.cameras.find((c) => c.id === camId);
           if (cam) {
             cam.status = sel.value;
-            saveSnapshot(true);
+            saveSnapshot(true, { type: 'CAMERA_STATUS', cameraId: camId });
             renderAll();
             showToast(`อัปเดตสถานะ ${cam.name} เรียลไทม์แล้ว`);
           }
@@ -1963,6 +2267,91 @@
       renderLiveQueue();
       renderAdminConsole();
     }
+
+    /**
+     * Firebase Config Modal Logic
+     */
+    function openFirebaseModal() {
+      const saved = getSavedFirebaseSettings();
+      const pathInput = document.getElementById('firebaseDbPathInput');
+      const jsonInput = document.getElementById('firebaseConfigJsonInput');
+      const feedback = document.getElementById('firebaseModalFeedback');
+
+      pathInput.value = saved?.path || rtdbActivePath || 'cameraloei_store_v1';
+      jsonInput.value = saved?.config ? JSON.stringify(saved.config, null, 2) : '';
+      feedback.className = 'text-xs font-medium text-mocha';
+      feedback.textContent = state.rtdbConnected
+        ? `● เชื่อมต่อ Firebase Realtime Database อยู่ (${rtdbActivePath})`
+        : 'กำลังใช้งานโหมด Local + Tab Sync (วาง Firebase Config เพื่อซิงก์ข้ามเครื่อง)';
+
+      const modal = document.getElementById('firebaseConfigModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFirebaseModal() {
+      const modal = document.getElementById('firebaseConfigModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btnOpenFirebaseModal').addEventListener('click', openFirebaseModal);
+    document.getElementById('btnAdminOpenFirebase').addEventListener('click', openFirebaseModal);
+    document.getElementById('btnCloseFirebaseModal').addEventListener('click', closeFirebaseModal);
+    document.getElementById('firebaseConfigModal').addEventListener('click', (e) => {
+      if (e.target.id === 'firebaseConfigModal') closeFirebaseModal();
+    });
+
+    document.getElementById('btnDisconnectFirebase').addEventListener('click', () => {
+      detachRealtimeListeners();
+      try {
+        localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
+      } catch (_) {}
+      const feedback = document.getElementById('firebaseModalFeedback');
+      feedback.className = 'text-xs font-medium text-amber-800';
+      feedback.textContent = 'ยกเลิกการเชื่อมต่อ Firebase Realtime Database แล้ว';
+      showToast('ยกเลิกการเชื่อมต่อ Firebase แล้ว');
+    });
+
+    document.getElementById('firebaseConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawCfg = document.getElementById('firebaseConfigJsonInput').value;
+      const dbPath = (document.getElementById('firebaseDbPathInput').value || 'cameraloei_store_v1').trim();
+      const feedback = document.getElementById('firebaseModalFeedback');
+
+      let parsedConfig = null;
+      try {
+        parsedConfig = parseFirebaseConfigInput(rawCfg);
+      } catch (err) {
+        feedback.className = 'text-xs font-medium text-rose-700';
+        feedback.textContent = 'รูปแบบ Firebase Config ไม่ถูกต้อง กรุณาตรวจสอบ JSON หรืออ็อบเจกต์ที่คัดลอกมา';
+        return;
+      }
+
+      if (!parsedConfig || !parsedConfig.apiKey || (!parsedConfig.databaseURL && !parsedConfig.projectId)) {
+        feedback.className = 'text-xs font-medium text-rose-700';
+        feedback.textContent = 'กรุณาระบุ apiKey และ databaseURL หรือ projectId ให้ครบถ้วน';
+        return;
+      }
+
+      try {
+        localStorage.setItem(
+          FB_CONFIG_STORAGE_KEY,
+          JSON.stringify({ config: parsedConfig, path: dbPath })
+        );
+      } catch (_) {}
+
+      const ok = connectFirebaseRealtimeDatabase(parsedConfig, dbPath);
+      if (ok) {
+        feedback.className = 'text-xs font-medium text-mintBadgeText';
+        feedback.textContent = '✓ เชื่อมต่อ Firebase Realtime Database สำเร็จแล้ว';
+        showToast('เชื่อมต่อ Firebase Realtime Database เรียลไทม์สำเร็จ');
+        setTimeout(() => closeFirebaseModal(), 500);
+      } else {
+        feedback.className = 'text-xs font-medium text-rose-700';
+        feedback.textContent = 'ไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบค่า Config อีกครั้ง';
+      }
+    });
 
     /**
      * Admin PIN Modal Logic
@@ -2221,6 +2610,11 @@
     // Boot application
     loadLocalSnapshot();
     renderAll();
+
+    const savedFirebase = getSavedFirebaseSettings();
+    if (savedFirebase && savedFirebase.config) {
+      connectFirebaseRealtimeDatabase(savedFirebase.config, savedFirebase.path);
+    }
   </script>
 </body>
 </html>
